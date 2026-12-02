@@ -102,6 +102,8 @@ backupfolder/
 
 # Production configuration supplied only by authorized developers/CI
 private_config/
+production.json
+**/production.json
 *.symbols
 private_build_symbols/
 supabase/.temp/
