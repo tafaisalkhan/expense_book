@@ -1,9 +1,19 @@
 -- Run this in Supabase SQL Editor (Project -> SQL Editor -> New Query)
 
--- 1. Create private storage bucket for encrypted/compressed ZIP backups (up to 600 MB for Yearly plan; Monthly 100 MB enforced in cloud-backup function)
+-- 1. Create private storage bucket for compressed ZIP backups. The app currently
+-- uses TLS in transit but does not apply client-side encryption to the ZIP.
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('user-backups', 'user-backups', false, 629145600)
 on conflict (id) do update set file_size_limit = 629145600;
+
+-- The mobile client never accesses Storage directly with its anon key. Only the
+-- authenticated Edge Function uses service_role and issues short-lived URLs.
+-- PostgreSQL RLS is default-deny, so intentionally create no user-backups
+-- policies. These drops also remove policies from an earlier draft.
+drop policy if exists "Deny direct backup reads" on storage.objects;
+drop policy if exists "Deny direct backup inserts" on storage.objects;
+drop policy if exists "Deny direct backup updates" on storage.objects;
+drop policy if exists "Deny direct backup deletes" on storage.objects;
 
 -- 2. Table storing verified Google Play subscriptions ($0.99/mo or $5.99/yr)
 create table if not exists public.user_subscriptions (

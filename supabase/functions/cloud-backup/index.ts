@@ -11,6 +11,7 @@ const ANDROID_PACKAGE = Deno.env.get("ANDROID_PACKAGE_NAME") ?? "com.myexpense.b
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PLAY_SA_JSON = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON") ?? "";
+const REQUIRE_PLAY_INTEGRITY = (Deno.env.get("REQUIRE_PLAY_INTEGRITY") ?? "true") === "true";
 
 const ALLOWED_PRODUCTS = new Set(["cloud_backup_monthly_v2", "cloud_backup_monthly", "cloud_backup_yearly"]);
 const MONTHLY_MAX_BYTES = 100 * 1024 * 1024; // 100 MB ($0.99/mo)
@@ -50,7 +51,7 @@ async function getGoogleAccessToken(sa: { client_email: string; private_key: str
   const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = base64UrlEncode(JSON.stringify({
     iss: sa.client_email,
-    scope: "https://www.googleapis.com/auth/androidpublisher",
+    scope: "https://www.googleapis.com/auth/androidpublisher https://www.googleapis.com/auth/playintegrity",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600,
@@ -88,6 +89,66 @@ async function getGoogleAccessToken(sa: { client_email: string; private_key: str
   return data.access_token;
 }
 
+function base64UrlFromBytes(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function expectedRequestHash(uid: string, action: string, timestamp: number): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`${uid}|${action}|${timestamp}`),
+  );
+  return base64UrlFromBytes(new Uint8Array(digest));
+}
+
+async function verifyPlayIntegrity(
+  uid: string,
+  action: string,
+  timestamp: number,
+  integrityToken: string,
+): Promise<void> {
+  if (!REQUIRE_PLAY_INTEGRITY) return;
+  if (!PLAY_SA_JSON || !integrityToken || !Number.isFinite(timestamp)) {
+    throw new Response(JSON.stringify({ error: "play_integrity_required" }), { status: 403 });
+  }
+  if (Math.abs(Date.now() - timestamp) > 2 * 60 * 1000) {
+    throw new Response(JSON.stringify({ error: "stale_integrity_request" }), { status: 403 });
+  }
+  const sa = JSON.parse(PLAY_SA_JSON);
+  const accessToken = await getGoogleAccessToken(sa);
+  const response = await fetch(
+    `https://playintegrity.googleapis.com/v1/${ANDROID_PACKAGE}:decodeIntegrityToken`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ integrity_token: integrityToken }),
+    },
+  );
+  if (!response.ok) {
+    throw new Response(JSON.stringify({ error: "invalid_integrity_token" }), { status: 403 });
+  }
+  const decoded = await response.json();
+  const payload = decoded.tokenPayloadExternal ?? {};
+  const details = payload.requestDetails ?? {};
+  const app = payload.appIntegrity ?? {};
+  const deviceLabels = payload.deviceIntegrity?.deviceRecognitionVerdict ?? [];
+  const expectedHash = await expectedRequestHash(uid, action, timestamp);
+  const valid = details.requestPackageName === ANDROID_PACKAGE &&
+    details.requestHash === expectedHash &&
+    app.appRecognitionVerdict === "PLAY_RECOGNIZED" &&
+    app.packageName === ANDROID_PACKAGE &&
+    Array.isArray(deviceLabels) &&
+    deviceLabels.includes("MEETS_DEVICE_INTEGRITY");
+  if (!valid) {
+    throw new Response(JSON.stringify({ error: "app_integrity_rejected" }), { status: 403 });
+  }
+}
+
 async function verifyPlaySubscription(productId: string, purchaseToken: string): Promise<{ active: boolean; expiresAt: string }> {
   if (!PLAY_SA_JSON) {
     throw new Error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON secret is not configured.");
@@ -118,6 +179,12 @@ serve(async (req) => {
     const vipExpiresAt = new Date(Date.now() + 3650 * 24 * 3600 * 1000).toISOString();
     const body = await req.json();
     const action = body.action as string;
+    await verifyPlayIntegrity(
+      uid,
+      action,
+      Number(body.requestTimestamp),
+      String(body.integrityToken ?? ""),
+    );
 
     if (action === "access") {
       if (isVipOwner) {

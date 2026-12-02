@@ -96,3 +96,12 @@ build/
 node_modules/
 docs/firebase_backup_setup.md
 firebase-backend/
+
+# Local/private architecture and operational documentation (never commit)
+backupfolder/
+
+# Production configuration supplied only by authorized developers/CI
+private_config/
+*.symbols
+private_build_symbols/
+supabase/.temp/

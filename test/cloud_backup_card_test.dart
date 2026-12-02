@@ -34,16 +34,15 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  test('delayUntilNextNoon targets today 12:00 PM before noon and tomorrow after noon',
-      () {
-    final beforeNoon = DateTime(2026, 11, 23, 10, 30);
+  test('delayUntilNextMidnight targets the next local 12:00 AM', () {
+    final daytime = DateTime(2026, 11, 23, 10, 30);
     expect(
-        BackupScheduler.delayUntilNextNoon(beforeNoon),
-        const Duration(hours: 1, minutes: 30));
+        BackupScheduler.delayUntilNextMidnight(daytime),
+        const Duration(hours: 13, minutes: 30));
 
-    final afterNoon = DateTime(2026, 11, 23, 14, 0);
+    final lateNight = DateTime(2026, 11, 23, 23, 45);
     expect(
-        BackupScheduler.delayUntilNextNoon(afterNoon),
-        const Duration(hours: 22));
+        BackupScheduler.delayUntilNextMidnight(lateNight),
+        const Duration(minutes: 15));
   });
 }

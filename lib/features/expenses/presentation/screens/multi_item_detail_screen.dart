@@ -227,6 +227,7 @@ class _ItemEntry {
   bool isRecurring;
   RecurrenceFrequency recurrenceFrequency;
   int intervalDays;
+  String? entryTypeOverride;
 
   _ItemEntry({
     required this.name,
@@ -245,6 +246,13 @@ class _ItemEntry {
     this.recurrenceFrequency = RecurrenceFrequency.monthly,
     this.intervalDays = 1,
   }) : details = Map<String, dynamic>.from(details) {
+    final savedEntryType = this.details['entryType']?.toString();
+    if (const {'quantity', 'service', 'reading', 'other'}
+        .contains(savedEntryType)) {
+      entryTypeOverride = savedEntryType;
+    } else if (savedEntryType == 'amount') {
+      entryTypeOverride = 'service';
+    }
     if (initialAmount != null && initialAmount > 0) {
       totalController.text = _formatNum(initialAmount);
     }
@@ -318,6 +326,7 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
   String _searchQuery = '';
   int _selectedFilterTab = 0; // 0 = All, 1 = Selected only
   double? _targetTotal;
+  _ItemEntry? _editingItem;
 
   @override
   void initState() {
@@ -465,6 +474,85 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
   bool get _isTargetMatched {
     if (_targetTotal == null || _targetTotal! <= 0) return true;
     return (_totalAllocated - _targetTotal!).abs() <= 0.01;
+  }
+
+  String _entryTypeFor(_ItemEntry item) {
+    if (item.entryTypeOverride != null) return item.entryTypeOverride!;
+    if (_supportsMeterReading(item)) {
+      return 'reading';
+    }
+    return expenseUsesQuantity(widget.category.id, item.subcategoryId)
+        ? 'quantity'
+        : 'service';
+  }
+
+  bool _usesQuantityFor(_ItemEntry item) => _entryTypeFor(item) == 'quantity';
+
+  bool _supportsMeterReading(_ItemEntry item) {
+    final id = item.subcategoryId?.toLowerCase() ?? '';
+    final name = item.name.trim().toLowerCase();
+    return id == 'sub_util_elec' ||
+        id == 'sub_util_gas' ||
+        name == 'electricity' ||
+        name == 'electric' ||
+        name == 'gas' ||
+        name.contains('electricity bill') ||
+        name.contains('gas bill');
+  }
+
+  List<String> _entryTypesFor(_ItemEntry item) => [
+        'quantity',
+        'service',
+      'reading',
+        'other',
+      ];
+
+  String _entryTypeLabel(String type) => switch (type) {
+        'quantity' => 'Quantity Item',
+        'service' => 'Service',
+        'reading' => 'Meter Reading',
+        _ => 'Other',
+      };
+
+  IconData _iconForEntryType(String type) => switch (type) {
+        'quantity' => Icons.inventory_2_outlined,
+        'service' => Icons.home_repair_service_outlined,
+        'reading' => Icons.speed_outlined,
+        _ => Icons.more_horiz,
+      };
+
+  IconData _entryTypeIcon(_ItemEntry item) {
+    final type = _entryTypeFor(item);
+    if (type == 'reading') {
+      final name = item.name.toLowerCase();
+      if (item.subcategoryId == 'sub_util_elec' || name.contains('electric')) {
+        return Icons.electric_bolt;
+      }
+      if (item.subcategoryId == 'sub_util_gas' || name.contains('gas')) {
+        return Icons.local_fire_department;
+      }
+      return Icons.speed_outlined;
+    }
+    switch (item.subcategoryId) {
+      case 'sub_util_water':
+        return Icons.water_drop;
+      case 'sub_house_rent':
+        return Icons.home_work_outlined;
+      case 'sub_house_repair':
+      case 'sub_house_maint':
+      case 'sub_car_repair':
+      case 'sub_car_maint':
+        return Icons.build_outlined;
+      default:
+        return _iconForEntryType(type);
+    }
+  }
+
+  void _openItemEntry(_ItemEntry item) {
+    setState(() {
+      item.isSelected = true;
+      _editingItem = item;
+    });
   }
 
   void _addCustomItem() {
@@ -672,7 +760,7 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
         ));
         return;
       }
-      if (expenseUsesQuantity(widget.category.id, item.subcategoryId)) {
+      if (_usesQuantityFor(item)) {
         final quantityText = item.qtyController.text.trim();
         final unitPriceText = item.unitPriceController.text.trim();
         final quantity = double.tryParse(quantityText);
@@ -791,11 +879,12 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
     }
     final results = selected.map((i) {
       final allocations = _resolvedAllocations(i)!;
-      final usesQuantity =
-          expenseUsesQuantity(widget.category.id, i.subcategoryId);
+      final entryType = _entryTypeFor(i);
+      final usesQuantity = entryType == 'quantity';
       final details = Map<String, dynamic>.from(i.details)
         ..remove('quantity')
-        ..remove('unitPrice');
+        ..remove('unitPrice')
+        ..['entryType'] = entryType;
       if (usesQuantity) {
         if (i.quantity != null) details['quantity'] = i.quantity;
         if (i.unitPrice != null) details['unitPrice'] = i.unitPrice;
@@ -833,6 +922,44 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
     final scheme = theme.colorScheme;
     final sym = CurrencyFormatters.defaultCurrency;
     final peopleList = ref.watch(peopleListProvider).valueOrNull ?? [];
+
+    final editingItem = _editingItem;
+    if (editingItem != null) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => setState(() => _editingItem = null),
+          ),
+          title: Text('Enter ${editingItem.name} expense'),
+          actions: [
+            TextButton.icon(
+              onPressed: () => setState(() => _editingItem = null),
+              icon: const Icon(Icons.check),
+              label: const Text('Save item'),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+          child: _buildItemCard(editingItem, scheme, sym, peopleList),
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: FilledButton.icon(
+              onPressed: () => setState(() => _editingItem = null),
+              icon: const Icon(Icons.check_circle_outline),
+              label: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 13),
+                child: Text('Save item and return to list'),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     List<_ItemEntry> visible = _items;
     if (_searchQuery.isNotEmpty) {
@@ -1390,23 +1517,66 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
             value: false,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-            onChanged: (v) => setState(() => item.isSelected = true),
+            onChanged: (v) => _openItemEntry(item),
           ),
           title: Text(item.name,
               style: const TextStyle(fontWeight: FontWeight.w500)),
           trailing: IconButton(
             icon: const Icon(Icons.add_circle_outline, color: Colors.green),
-            onPressed: () => setState(() => item.isSelected = true),
+            onPressed: () => _openItemEntry(item),
           ),
-          onTap: () => setState(() => item.isSelected = true),
+          onTap: () => _openItemEntry(item),
         ),
       );
     }
 
-    final usesQuantity =
-        expenseUsesQuantity(widget.category.id, item.subcategoryId);
-    final detailFields =
+    if (_editingItem != item) {
+      final summaryParts = <String>[
+        if (item.quantity?.trim().isNotEmpty == true) item.quantity!.trim(),
+        if (item.amount > 0) '$sym ${_formatNum(item.amount)}',
+        if (item.isRecurring) 'Recurring',
+      ];
+      return Card(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        child: ListTile(
+          leading: Icon(_entryTypeIcon(item), color: Colors.green),
+          title: Text(item.name,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(summaryParts.isEmpty
+              ? 'Tap to enter amount and details'
+              : summaryParts.join('  •  ')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _openItemEntry(item),
+        ),
+      );
+    }
+
+    final entryType = _entryTypeFor(item);
+    final usesQuantity = entryType == 'quantity';
+    final categoryFields =
         expenseDetailFields(widget.category.id, item.subcategoryId);
+    final relevantCategoryFields = entryType == 'reading'
+        ? const <ExpenseDetailField>[
+            ExpenseDetailField('period', 'Billing month'),
+            ExpenseDetailField('reference', 'Account or bill number'),
+            ExpenseDetailField('dueDate', 'Due date'),
+            ExpenseDetailField('previousReading', 'Start meter reading',
+                isNumber: true),
+            ExpenseDetailField('currentReading', 'End meter reading',
+                isNumber: true),
+          ]
+        : entryType == 'other'
+            ? <ExpenseDetailField>[]
+            : categoryFields
+                .where((field) => field.key != 'previousReading' &&
+                    field.key != 'currentReading')
+                .toList();
+    final detailFields = <ExpenseDetailField>[
+      if ((entryType == 'service' || entryType == 'other') &&
+          !relevantCategoryFields.any((field) => field.key == 'description'))
+        const ExpenseDetailField('description', 'Description'),
+      ...relevantCategoryFields,
+    ];
     final amountLabel = widget.category.id == 'cat_utilities'
         ? 'Bill Amount'
         : item.subcategoryId == 'sub_house_rent'
@@ -1443,7 +1613,7 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle, color: Colors.green, size: 20),
+              Icon(_entryTypeIcon(item), color: Colors.green, size: 22),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1458,11 +1628,34 @@ class _MultiItemDetailScreenState extends ConsumerState<MultiItemDetailScreen> {
                 tooltip: 'Remove',
                 onPressed: () => setState(() {
                   item.isSelected = false;
+                  _editingItem = null;
                 }),
               ),
             ],
           ),
           const SizedBox(height: 8),
+          const Text('Expense type',
+              style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final type in _entryTypesFor(item))
+                  ChoiceChip(
+                    avatar: Icon(_iconForEntryType(type), size: 18),
+                    label: Text(_entryTypeLabel(type)),
+                    selected: entryType == type,
+                    onSelected: (_) => setState(() {
+                      item.entryTypeOverride = type;
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           if (usesQuantity) ...[
             // Row 1: Quantity + Unit Dropdown
             Row(

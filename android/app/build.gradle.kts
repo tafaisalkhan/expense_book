@@ -26,6 +26,19 @@ if (keystorePropertiesFile.exists()) {
 }
 
 val defaultTestAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val requestedReleaseTask = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+if (requestedReleaseTask) {
+    check(keystorePropertiesFile.exists()) {
+        "Release signing configuration is missing. Restore android/key.properties from the private backup."
+    }
+    listOf("keyAlias", "keyPassword", "storeFile", "storePassword").forEach { key ->
+        check(!keystoreProperties.getProperty(key).isNullOrBlank()) {
+            "Release signing property '$key' is missing."
+        }
+    }
+}
 val admobSecretsFile = rootProject.file("../admob_secrets.json")
 val releaseAdmobAppId = if (!isLocalPreview && admobSecretsFile.exists()) {
     Regex("\"ADMOB_APP_ID\"\\s*:\\s*\"([^\"]+)\"")
@@ -59,12 +72,6 @@ android {
         manifestPlaceholders["admobAppId"] = defaultTestAdmobAppId
     }
 
-    packaging {
-        jniLibs {
-            keepDebugSymbols.add("**/*.so")
-        }
-    }
-
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties.getProperty("keyAlias")
@@ -82,14 +89,14 @@ android {
             }
         }
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["admobAppId"] = releaseAdmobAppId
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             ndk {
                 debugSymbolLevel = "NONE"
             }
@@ -111,4 +118,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:review:2.0.1")
+    implementation("com.google.android.play:integrity:1.6.0")
+    implementation("com.google.android.play:feature-delivery:2.1.0")
 }

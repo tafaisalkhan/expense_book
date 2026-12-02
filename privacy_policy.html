@@ -18,7 +18,7 @@
     <p class="effective-date">Effective Date: November 24, 2026 | Application: Expense Book (com.myexpense.book)</p>
 
     <div class="box">
-        <strong>Offline-First &amp; Private Cloud Backup Promise:</strong> Expense Book stores your expenses, budgets, profiles, and receipts locally on your device by default, with optional encrypted Cloud ZIP backup for signed-in Cloud Backup subscribers.
+        <strong>Offline-First Storage:</strong> Expense Book stores records locally in SQLite inside the app sandbox by default. Eligible subscribers may optionally upload a compressed backup ZIP to a private Supabase Storage bucket.
     </div>
 
     <h2>1. Overview</h2>
@@ -26,10 +26,10 @@
 
     <h2>2. Data Collection &amp; Processing</h2>
     <h3>A. Local Financial Data &amp; On-Device OCR / Voice</h3>
-    <p>Expense records, categories, monthly budgets, receipt photos, and profile labels are stored in a local SQLite database on your device. Receipt text recognition (OCR) and 10-second voice-to-expense recognition run on your device.</p>
+    <p>Expense records, categories, monthly budgets, receipt photos, and profile labels are stored in a local SQLite database inside the application's private device sandbox. The database is not separately encrypted by the app. Receipt text recognition (OCR) and voice-to-expense recognition run on your device.</p>
 
     <h3>B. Optional Cloud ZIP Backup &amp; Restore</h3>
-    <p>When signed in with Google with an active Cloud Backup subscription (<code>cloud_backup_monthly_v2</code> up to 100 MB, or <code>cloud_backup_yearly</code> up to 600 MB), your expenses and receipt attachments can be backed up manually or on an automatic schedule as a compressed ZIP archive (<code>latest.zip</code>) to our private cloud storage scoped strictly to your authenticated account UID over HTTPS/TLS.</p>
+    <p>When signed in with Google with an eligible Cloud Backup subscription, supported records and attachments can be backed up as a compressed ZIP archive (<code>latest.zip</code>) in a private Supabase Storage bucket. Uploads and downloads use HTTPS/TLS, short-lived signed URLs, and Firebase identity verification. The ZIP is compressed but is not currently encrypted by the app before upload.</p>
 
     <h3>C. Google Authentication</h3>
     <p>Google Account email, display name, and UID are used solely for identity verification, subscription entitlement checks, and isolating your private Cloud ZIP backup.</p>

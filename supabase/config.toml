@@ -1,0 +1,5 @@
+[functions.cloud-backup]
+# The mobile app authenticates with Firebase ID tokens, not Supabase Auth JWTs.
+# Keep the Supabase gateway check off; cloud-backup verifies the Firebase token's
+# signature, issuer, audience, and UID before performing any privileged action.
+verify_jwt = false

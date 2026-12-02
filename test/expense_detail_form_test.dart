@@ -42,6 +42,8 @@ void main() {
       ),
     ));
     await tester.pump();
+    await tester.tap(find.text(subcategoryName).first);
+    await tester.pumpAndSettle();
   }
 
   testWidgets('rent asks for amount and optional month without quantity',
@@ -69,8 +71,8 @@ void main() {
     await showCategory(
         tester, 'cat_utilities', 'Utilities', 'sub_util_elec', 'Electricity');
     expect(find.text('Bill Amount'), findsOneWidget);
-    expect(find.text('Previous meter reading (optional)'), findsOneWidget);
-    expect(find.text('Current meter reading (optional)'), findsOneWidget);
+    expect(find.text('Start meter reading (optional)'), findsOneWidget);
+    expect(find.text('End meter reading (optional)'), findsOneWidget);
     expect(find.text('Quantity'), findsNothing);
   });
 
@@ -127,8 +129,12 @@ void main() {
     ));
     await tester.tap(find.text('Open items'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Fuel').first);
+    await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Quantity'), '2');
     await tester.pump();
+    await tester.tap(find.text('Save item').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Done').first);
     await tester.pumpAndSettle();
     expect(result, isNotNull);

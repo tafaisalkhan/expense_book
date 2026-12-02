@@ -15,7 +15,8 @@ class PaywallScreen extends ConsumerStatefulWidget {
 }
 
 class _PaywallScreenState extends ConsumerState<PaywallScreen> {
-  SubscriptionTier _selectedPlan = SubscriptionTier.premiumYearly; // Default to Yearly best value
+  SubscriptionTier _selectedPlan =
+      SubscriptionTier.premiumYearly; // Default to Yearly best value
   final _promoController = TextEditingController(text: 'FREE3M');
 
   @override
@@ -25,12 +26,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   Future<void> _applyPromoCode(String code) async {
-    final success = await ref.read(subscriptionProvider.notifier).redeemPromoCode(code);
+    final success =
+        await ref.read(subscriptionProvider.notifier).redeemPromoCode(code);
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('🎉 Promo Code Applied! All features freely available for 3 Months (90 Days).'),
+            content: Text(
+                '🎉 Promo Code Applied! All features freely available for 3 Months (90 Days).'),
             backgroundColor: Colors.green,
           ),
         );
@@ -74,7 +77,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     color: Colors.amber.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.workspace_premium, size: 56, color: Colors.amber),
+                  child: const Icon(Icons.workspace_premium,
+                      size: 56, color: Colors.amber),
                 ),
               ),
               const SizedBox(height: 12),
@@ -98,7 +102,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
               // Premium Features List
               Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -116,6 +121,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         'Encrypted Cloud Backup & Sync',
                         'Keep your local database synchronized across your devices securely.',
                       ),
+                      const Divider(height: 20),
+                      _buildFeatureRow(
+                        context,
+                        Icons.insights,
+                        'Advanced Reports & Comparisons',
+                        'Unlock pie, bar and line graphs, all periods, predictions, full history and detailed category comparisons.',
+                      ),
                     ],
                   ),
                 ),
@@ -124,12 +136,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
               // Plan Selectors: 1. YEARLY ($15.00/yr) - BEST VALUE
               GestureDetector(
-                onTap: () => setState(() => _selectedPlan = SubscriptionTier.premiumYearly),
+                onTap: () => setState(
+                    () => _selectedPlan = SubscriptionTier.premiumYearly),
                 child: Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: _selectedPlan == SubscriptionTier.premiumYearly ? AppTheme.primaryColor : Colors.transparent,
+                      color: _selectedPlan == SubscriptionTier.premiumYearly
+                          ? AppTheme.primaryColor
+                          : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -141,7 +156,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                           value: SubscriptionTier.premiumYearly,
                           groupValue: _selectedPlan,
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedPlan = val);
+                            if (val != null)
+                              setState(() => _selectedPlan = val);
                           },
                           activeColor: AppTheme.primaryColor,
                         ),
@@ -156,23 +172,31 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                                 children: [
                                   const Text(
                                     'Yearly Subscription',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: Colors.green,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: const Text(
                                       'SAVE 58% • BEST VALUE',
-                                      style: TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                          fontSize: 9,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text('\$15.00 / Year (\$1.25/mo) • Save \$20.88', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                              Text('\$15.00 / Year (\$1.25/mo) • Save \$20.88',
+                                  style: TextStyle(
+                                      color: Colors.grey[600], fontSize: 12)),
                             ],
                           ),
                         ),
@@ -185,12 +209,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
               // Plan Selectors: 2. MONTHLY ($2.99/mo)
               GestureDetector(
-                onTap: () => setState(() => _selectedPlan = SubscriptionTier.premiumMonthly),
+                onTap: () => setState(
+                    () => _selectedPlan = SubscriptionTier.premiumMonthly),
                 child: Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: _selectedPlan == SubscriptionTier.premiumMonthly ? AppTheme.primaryColor : Colors.transparent,
+                      color: _selectedPlan == SubscriptionTier.premiumMonthly
+                          ? AppTheme.primaryColor
+                          : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -202,7 +229,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                           value: SubscriptionTier.premiumMonthly,
                           groupValue: _selectedPlan,
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedPlan = val);
+                            if (val != null)
+                              setState(() => _selectedPlan = val);
                           },
                           activeColor: AppTheme.primaryColor,
                         ),
@@ -217,23 +245,31 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                                 children: [
                                   const Text(
                                     'Monthly Subscription',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: Colors.amber[800],
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: const Text(
                                       '7 DAYS FREE',
-                                      style: TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                          fontSize: 9,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text('\$2.99 / Month • Cancel anytime', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                              Text('\$2.99 / Month • Cancel anytime',
+                                  style: TextStyle(
+                                      color: Colors.grey[600], fontSize: 12)),
                             ],
                           ),
                         ),
@@ -258,12 +294,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.card_giftcard, color: Colors.amber, size: 20),
+                          Icon(Icons.card_giftcard,
+                              color: Colors.amber, size: 20),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Have a Promo Code? (Free Access)',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 14),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -284,7 +322,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                                 hintText: 'e.g. FREE3M',
                                 isDense: true,
                                 border: OutlineInputBorder(),
-                                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 8),
                               ),
                               textCapitalization: TextCapitalization.characters,
                             ),
@@ -294,9 +333,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.amber[800],
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 10),
                             ),
-                            onPressed: () => _applyPromoCode(_promoController.text),
+                            onPressed: () =>
+                                _applyPromoCode(_promoController.text),
                             child: const Text('Apply'),
                           ),
                         ],
@@ -308,7 +349,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.amber[900],
                             side: BorderSide(color: Colors.amber[800]!),
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
                           ),
                           onPressed: () => _applyPromoCode('FREE3M'),
                           icon: const Icon(Icons.bolt, size: 16),
@@ -316,7 +358,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             fit: BoxFit.scaleDown,
                             child: Text(
                               '⚡ Claim 3-Month FREE Access (Code: FREE3M)',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 12),
                             ),
                           ),
                         ),
@@ -343,7 +386,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       Expanded(
                         child: Text(
                           'You are subscribed to ${sub.tier.title}!',
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, color: Colors.green),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -356,18 +400,22 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     side: BorderSide(color: Colors.red[300]!),
                   ),
                   onPressed: () async {
-                    await ref.read(subscriptionProvider.notifier).cancelSubscription();
+                    await ref
+                        .read(subscriptionProvider.notifier)
+                        .cancelSubscription();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Switched to Free Tier. Ads are now ENABLED.'),
+                          content: Text(
+                              'Switched to Free Tier. Ads are now ENABLED.'),
                           backgroundColor: Colors.orange,
                         ),
                       );
                     }
                   },
                   icon: const Icon(Icons.block, size: 18),
-                  label: const Text('Switch to Free Tier (Enable Ads for Testing)'),
+                  label: const Text(
+                      'Switch to Free Tier (Enable Ads for Testing)'),
                 ),
               ] else ...[
                 SizedBox(
@@ -377,18 +425,25 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () async {
                       if (_selectedPlan == SubscriptionTier.premiumYearly) {
-                        await ref.read(subscriptionProvider.notifier).subscribeYearly();
+                        await ref
+                            .read(subscriptionProvider.notifier)
+                            .subscribeYearly();
                       } else {
-                        await ref.read(subscriptionProvider.notifier).subscribeMonthly();
+                        await ref
+                            .read(subscriptionProvider.notifier)
+                            .subscribeMonthly();
                       }
 
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('${_selectedPlan.title} (${_selectedPlan.formattedPrice}) Activated! Welcome to Premium.')),
+                          SnackBar(
+                              content: Text(
+                                  '${_selectedPlan.title} (${_selectedPlan.formattedPrice}) Activated! Welcome to Premium.')),
                         );
                         context.pop();
                       }
@@ -399,7 +454,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         _selectedPlan == SubscriptionTier.premiumYearly
                             ? 'SUBSCRIBE YEARLY (\$15.00/yr)'
                             : 'SUBSCRIBE MONTHLY (\$2.99/mo)',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -408,10 +464,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 Center(
                   child: TextButton(
                     onPressed: () async {
-                      await ref.read(subscriptionProvider.notifier).startFreeTrial();
+                      await ref
+                          .read(subscriptionProvider.notifier)
+                          .startFreeTrial();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('7-Day Free Trial Started! Enjoy Premium.')),
+                          const SnackBar(
+                              content: Text(
+                                  '7-Day Free Trial Started! Enjoy Premium.')),
                         );
                         context.pop();
                       }
@@ -427,7 +487,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     );
   }
 
-  Widget _buildFeatureRow(BuildContext context, IconData icon, String title, String subtitle) {
+  Widget _buildFeatureRow(
+      BuildContext context, IconData icon, String title, String subtitle) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -437,9 +498,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13)),
               const SizedBox(height: 2),
-              Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+              Text(subtitle,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600])),
             ],
           ),
         ),

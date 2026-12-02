@@ -33,12 +33,12 @@ void cloudBackupDispatcher() {
       return true;
     } on CloudSubscriptionRequired {
       await prefs.setString('cloud_last_error_$uid',
-          'Cloud backup subscription expired. Automatic 12:00 PM backup is off.');
+          'Cloud backup subscription expired. Automatic 12:00 AM backup is off.');
       await BackupScheduler.disable();
       return true;
     } catch (_) {
       await prefs.setString('cloud_last_error_$uid',
-          'Automatic 12:00 PM backup did not finish. It will retry.');
+          'Automatic 12:00 AM backup did not finish. It will retry.');
       return false;
     }
   });
@@ -53,13 +53,10 @@ class BackupScheduler {
     }
   }
 
-  /// Calculates delay until the next 12:00 PM (noon) local time.
-  static Duration delayUntilNextNoon([DateTime? from]) {
+  /// Calculates the delay until the next local midnight (12:00 AM).
+  static Duration delayUntilNextMidnight([DateTime? from]) {
     final now = from ?? DateTime.now();
-    var target = DateTime(now.year, now.month, now.day, 12, 0, 0);
-    if (!target.isAfter(now)) {
-      target = target.add(const Duration(days: 1));
-    }
+    final target = DateTime(now.year, now.month, now.day + 1);
     return target.difference(now);
   }
 
@@ -85,7 +82,7 @@ class BackupScheduler {
         : Duration(days: frequency == 'daily' ? 1 : 7);
     final initialDelay = frequency == 'hourly'
         ? const Duration(minutes: 15)
-        : delayUntilNextNoon();
+        : delayUntilNextMidnight();
     await Workmanager().registerPeriodicTask(
       taskName,
       taskName,

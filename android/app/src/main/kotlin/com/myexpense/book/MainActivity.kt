@@ -28,6 +28,8 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.integrity.IntegrityManagerFactory
+import com.google.android.play.core.integrity.StandardIntegrityManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -49,6 +51,45 @@ class MainActivity : FlutterFragmentActivity() {
     private var appUpdateManager: AppUpdateManager? = null
     private var updatePromptAttemptedThisLaunch = false
     private var installListenerRegistered = false
+    private var integrityProvider: StandardIntegrityManager.StandardIntegrityTokenProvider? = null
+    private var integrityProjectNumber: Long? = null
+
+    private fun requestIntegrityToken(
+        projectNumber: Long,
+        requestHash: String,
+        result: MethodChannel.Result
+    ) {
+        val requestWithProvider: (StandardIntegrityManager.StandardIntegrityTokenProvider) -> Unit = { provider ->
+            provider.request(
+                StandardIntegrityManager.StandardIntegrityTokenRequest.builder()
+                    .setRequestHash(requestHash)
+                    .build()
+            ).addOnSuccessListener { token -> result.success(token.token()) }
+             .addOnFailureListener { error ->
+                 result.error("INTEGRITY_TOKEN_FAILED", error.message, null)
+             }
+        }
+
+        val cached = integrityProvider
+        if (cached != null && integrityProjectNumber == projectNumber) {
+            requestWithProvider(cached)
+            return
+        }
+        IntegrityManagerFactory.createStandard(applicationContext)
+            .prepareIntegrityToken(
+                StandardIntegrityManager.PrepareIntegrityTokenRequest.builder()
+                    .setCloudProjectNumber(projectNumber)
+                    .build()
+            )
+            .addOnSuccessListener { provider ->
+                integrityProvider = provider
+                integrityProjectNumber = projectNumber
+                requestWithProvider(provider)
+            }
+            .addOnFailureListener { error ->
+                result.error("INTEGRITY_PREPARE_FAILED", error.message, null)
+            }
+    }
 
     private val appUpdateLauncher: ActivityResultLauncher<IntentSenderRequest> =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { _ -> }
@@ -408,6 +449,23 @@ class MainActivity : FlutterFragmentActivity() {
                     result.notImplemented()
                 }
             }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.myexpense.book/play_integrity"
+        ).setMethodCallHandler { call, result ->
+            if (call.method != "requestToken") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val projectNumber = call.argument<Number>("cloudProjectNumber")?.toLong()
+            val requestHash = call.argument<String>("requestHash")
+            if (projectNumber == null || projectNumber <= 0 || requestHash.isNullOrBlank()) {
+                result.error("INVALID_ARGUMENT", "Missing project number or request hash.", null)
+            } else {
+                requestIntegrityToken(projectNumber, requestHash, result)
+            }
+        }
 
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, SMS_CHANNEL).setStreamHandler(
             object : EventChannel.StreamHandler {

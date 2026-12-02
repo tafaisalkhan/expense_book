@@ -1,15 +1,14 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:myexpence/features/ads/presentation/widgets/ad_page_wrapper.dart';
 import 'package:myexpence/core/utils/date_formatters.dart';
-import 'package:myexpence/features/analytics/presentation/screens/analytics_screen.dart';
+import 'package:myexpence/core/modules/deferred_reports_loader.dart';
 import 'package:myexpence/features/auth/presentation/screens/google_login_screen.dart';
 import 'package:myexpence/features/budgets/presentation/screens/budget_screen.dart';
 import 'package:myexpence/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:myexpence/features/categories/presentation/screens/category_screen.dart';
 import 'package:myexpence/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:myexpence/features/document_scanner/presentation/screens/share_document_review_screen.dart';
+import 'package:myexpence/core/modules/deferred_receipt_ocr_loader.dart';
 import 'package:myexpence/features/expenses/domain/models/expense.dart';
 import 'package:myexpence/features/expenses/presentation/screens/add_expense_screen.dart';
 import 'package:myexpence/features/expenses/presentation/screens/expense_list_screen.dart';
@@ -18,10 +17,17 @@ import 'package:myexpence/features/people/presentation/screens/people_screen.dar
 import 'package:myexpence/features/settings/presentation/screens/more_screen.dart';
 import 'package:myexpence/features/sms_parser/presentation/screens/share_sms_review_screen.dart';
 import 'package:myexpence/features/subscription/presentation/screens/paywall_screen.dart';
+import 'package:myexpence/core/modules/app_module.dart';
+import 'package:myexpence/core/modules/module_route_boundary.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+Widget _module(AppModuleId id, Widget child) =>
+    ModuleRouteBoundary(moduleId: id, child: child);
+
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
 GlobalKey<NavigatorState> get appNavigatorKey => _rootNavigatorKey;
-final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
+final GlobalKey<NavigatorState> _shellNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'shell');
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -30,7 +36,8 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/login',
-      builder: (context, state) => const GoogleLoginScreen(),
+      builder: (context, state) =>
+          _module(AppModuleId.authentication, const GoogleLoginScreen()),
     ),
     ShellRoute(
       navigatorKey: _shellNavigatorKey,
@@ -40,7 +47,8 @@ final GoRouter appRouter = GoRouter(
       routes: [
         GoRoute(
           path: '/dashboard',
-          builder: (context, state) => const DashboardScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.dashboard, const DashboardScreen()),
         ),
         GoRoute(
           path: '/expenses',
@@ -56,32 +64,39 @@ final GoRouter appRouter = GoRouter(
                 (state.extra as Map).containsKey('date')) {
               date = (state.extra as Map)['date']?.toString();
             }
-            return ExpenseListScreen(initialDate: date);
+            return _module(
+                AppModuleId.expenses, ExpenseListScreen(initialDate: date));
           },
         ),
         GoRoute(
           path: '/analytics',
-          builder: (context, state) => const AnalyticsScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.reports, const DeferredReportsLoader()),
         ),
         GoRoute(
           path: '/more',
-          builder: (context, state) => const MoreScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.settings, const MoreScreen()),
         ),
         GoRoute(
           path: '/people',
-          builder: (context, state) => const PeopleScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.people, const PeopleScreen()),
         ),
         GoRoute(
           path: '/categories',
-          builder: (context, state) => const CategoryScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.categories, const CategoryScreen()),
         ),
         GoRoute(
           path: '/calendar',
-          builder: (context, state) => const CalendarScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.calendar, const CalendarScreen()),
         ),
         GoRoute(
           path: '/budgets',
-          builder: (context, state) => const BudgetScreen(),
+          builder: (context, state) =>
+              _module(AppModuleId.budgets, const BudgetScreen()),
         ),
       ],
     ),
@@ -90,7 +105,10 @@ final GoRouter appRouter = GoRouter(
       path: '/add',
       builder: (context, state) {
         final expenseToEdit = state.extra as Expense?;
-        return AdPageWrapper(child: AddExpenseScreen(expenseToEdit: expenseToEdit));
+        return _module(
+            AppModuleId.expenses,
+            AdPageWrapper(
+                child: AddExpenseScreen(expenseToEdit: expenseToEdit)));
       },
     ),
     GoRoute(
@@ -98,7 +116,10 @@ final GoRouter appRouter = GoRouter(
       path: '/share-receipt',
       builder: (context, state) {
         final path = state.extra as String?;
-        return AdPageWrapper(child: ShareDocumentReviewScreen(sharedImagePath: path));
+        return _module(
+            AppModuleId.receiptOcr,
+            AdPageWrapper(
+                child: DeferredReceiptOcrLoader(sharedImagePath: path)));
       },
     ),
     GoRoute(
@@ -106,7 +127,8 @@ final GoRouter appRouter = GoRouter(
       path: '/share-sms',
       builder: (context, state) {
         final text = state.extra as String?;
-        return AdPageWrapper(child: ShareSmsReviewScreen(initialSmsText: text));
+        return _module(AppModuleId.smsImport,
+            AdPageWrapper(child: ShareSmsReviewScreen(initialSmsText: text)));
       },
     ),
     GoRoute(
@@ -114,7 +136,8 @@ final GoRouter appRouter = GoRouter(
       path: '/paywall',
       builder: (context, state) {
         final feature = state.extra as String?;
-        return AdPageWrapper(child: PaywallScreen(featureName: feature));
+        return _module(AppModuleId.subscriptions,
+            AdPageWrapper(child: PaywallScreen(featureName: feature)));
       },
     ),
     GoRoute(
@@ -122,7 +145,10 @@ final GoRouter appRouter = GoRouter(
       path: '/expenses/:id',
       builder: (context, state) {
         final expenseToEdit = state.extra as Expense?;
-        return AdPageWrapper(child: AddExpenseScreen(expenseToEdit: expenseToEdit));
+        return _module(
+            AppModuleId.expenses,
+            AdPageWrapper(
+                child: AddExpenseScreen(expenseToEdit: expenseToEdit)));
       },
     ),
   ],
@@ -135,7 +161,8 @@ final GoRouter appRouter = GoRouter(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.receipt_long_rounded, size: 56, color: Colors.blue),
+              const Icon(Icons.receipt_long_rounded,
+                  size: 56, color: Colors.blue),
               const SizedBox(height: 16),
               const Text(
                 'Page Not Found',

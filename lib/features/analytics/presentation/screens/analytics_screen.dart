@@ -6,10 +6,10 @@ import 'package:myexpence/core/utils/currency_formatters.dart';
 import 'package:myexpence/features/expenses/presentation/widgets/category_expense_detail_sheet.dart';
 import 'package:myexpence/features/analytics/presentation/providers/analytics_providers.dart';
 import 'package:myexpence/features/analytics/presentation/widgets/period_comparison_widget.dart';
+import 'package:myexpence/features/analytics/presentation/widgets/spending_prediction_widget.dart';
 import 'package:myexpence/features/categories/presentation/providers/category_providers.dart';
 import 'package:myexpence/features/expenses/domain/models/expense.dart';
 import 'package:myexpence/features/expenses/domain/models/expense_classification.dart';
-import 'package:myexpence/features/people/domain/models/person.dart';
 import 'package:myexpence/features/people/presentation/providers/people_providers.dart';
 
 enum BreakdownTab {
@@ -44,7 +44,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           // Period Selector ScrollBar
           Container(
             color: Theme.of(context).cardColor,
-            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+            padding:
+                const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -55,10 +56,12 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                     child: FilterChip(
                       label: Text(period.label),
                       selected: isSelected,
-                      selectedColor: AppTheme.primaryColor.withOpacity(0.2),
+                      selectedColor:
+                          AppTheme.primaryColor.withValues(alpha: 0.2),
                       checkmarkColor: AppTheme.primaryColor,
                       labelStyle: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                         color: isSelected ? AppTheme.primaryColor : null,
                       ),
                       onSelected: (_) async {
@@ -66,17 +69,23 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                           final pickerRange = await showDateRangePicker(
                             context: context,
                             firstDate: DateTime(2020),
-                            lastDate: DateTime.now().add(const Duration(days: 365)),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 365)),
                           );
                           if (pickerRange != null) {
-                            ref.read(customDateRangeProvider.notifier).state = CustomDateRange(
+                            ref.read(customDateRangeProvider.notifier).state =
+                                CustomDateRange(
                               startDate: pickerRange.start,
                               endDate: pickerRange.end,
                             );
-                            ref.read(selectedReportPeriodProvider.notifier).state = ReportPeriod.custom;
+                            ref
+                                .read(selectedReportPeriodProvider.notifier)
+                                .state = ReportPeriod.custom;
                           }
                         } else {
-                          ref.read(selectedReportPeriodProvider.notifier).state = period;
+                          ref
+                              .read(selectedReportPeriodProvider.notifier)
+                              .state = period;
                         }
                       },
                     ),
@@ -91,10 +100,15 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           Expanded(
             child: reportAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading analytics report: $err')),
+              error: (err, _) =>
+                  Center(child: Text('Error loading analytics report: $err')),
               data: (data) {
-                final reqAmount = data.classificationBreakdown[ExpenseClassification.required] ?? 0;
-                final optAmount = data.classificationBreakdown[ExpenseClassification.optional] ?? 0;
+                final reqAmount = data.classificationBreakdown[
+                        ExpenseClassification.required] ??
+                    0;
+                final optAmount = data.classificationBreakdown[
+                        ExpenseClassification.optional] ??
+                    0;
                 final total = reqAmount + optAmount;
 
                 return SingleChildScrollView(
@@ -106,10 +120,17 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       // Period Comparison Widget
                       const PeriodComparisonWidget(),
                       const SizedBox(height: 20),
+                      const CategoryComparisonWidget(),
+                      const SizedBox(height: 20),
+                      const SpendingPredictionWidget(),
+                      const SizedBox(height: 20),
 
                       // Period Total Overview Header
                       Card(
-                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.3),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Row(
@@ -120,18 +141,25 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                 children: [
                                   Text(
                                     data.periodLabel.toUpperCase(),
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.grey),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     CurrencyFormatters.format(data.totalSpent),
-                                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
                               Text(
                                 '${data.expenses.length} Expenses',
-                                style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.primaryColor),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.primaryColor),
                               ),
                             ],
                           ),
@@ -147,14 +175,15 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                             children: [
                               Text(
                                 '${data.periodLabel} Classification',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 16),
                               ),
                               const SizedBox(height: 20),
-
                               if (total == 0)
                                 const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 32),
-                                  child: Text('No expenses recorded for this period.'),
+                                  child: Text(
+                                      'No expenses recorded for this period.'),
                                 )
                               else ...[
                                 SizedBox(
@@ -168,17 +197,25 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                           PieChartSectionData(
                                             color: AppTheme.requiredColor,
                                             value: reqAmount,
-                                            title: '${((reqAmount / total) * 100).toStringAsFixed(0)}%',
+                                            title:
+                                                '${((reqAmount / total) * 100).toStringAsFixed(0)}%',
                                             radius: 50,
-                                            titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                            titleStyle: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14),
                                           ),
                                         if (optAmount > 0)
                                           PieChartSectionData(
                                             color: AppTheme.optionalColor,
                                             value: optAmount,
-                                            title: '${((optAmount / total) * 100).toStringAsFixed(0)}%',
+                                            title:
+                                                '${((optAmount / total) * 100).toStringAsFixed(0)}%',
                                             radius: 50,
-                                            titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                            titleStyle: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14),
                                           ),
                                       ],
                                     ),
@@ -186,10 +223,13 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                 ),
                                 const SizedBox(height: 20),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
                                   children: [
-                                    _buildLegend('Required', AppTheme.requiredColor, reqAmount),
-                                    _buildLegend('Optional', AppTheme.optionalColor, optAmount),
+                                    _buildLegend('Required',
+                                        AppTheme.requiredColor, reqAmount),
+                                    _buildLegend('Optional',
+                                        AppTheme.optionalColor, optAmount),
                                   ],
                                 ),
                               ],
@@ -204,13 +244,17 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppTheme.optionalColor.withOpacity(0.1),
+                            color:
+                                AppTheme.optionalColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppTheme.optionalColor.withOpacity(0.3)),
+                            border: Border.all(
+                                color: AppTheme.optionalColor
+                                    .withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.savings_outlined, color: AppTheme.optionalColor, size: 32),
+                              const Icon(Icons.savings_outlined,
+                                  color: AppTheme.optionalColor, size: 32),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
@@ -218,7 +262,10 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                   children: [
                                     const Text(
                                       'Potentially Adjustable Spending',
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.optionalColor),
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                          color: AppTheme.optionalColor),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
@@ -255,15 +302,18 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                             segments: const [
                               ButtonSegment(
                                 value: BreakdownTab.category,
-                                label: Text('Category', style: TextStyle(fontSize: 10)),
+                                label: Text('Category',
+                                    style: TextStyle(fontSize: 10)),
                               ),
                               ButtonSegment(
                                 value: BreakdownTab.subcategory,
-                                label: Text('Subcategory', style: TextStyle(fontSize: 10)),
+                                label: Text('Subcategory',
+                                    style: TextStyle(fontSize: 10)),
                               ),
                               ButtonSegment(
                                 value: BreakdownTab.familyMember,
-                                label: Text('Member', style: TextStyle(fontSize: 10)),
+                                label: Text('Member',
+                                    style: TextStyle(fontSize: 10)),
                               ),
                             ],
                             selected: {_breakdownTab},
@@ -282,14 +332,19 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       const SizedBox(height: 8),
                       Builder(
                         builder: (context) {
-                          final peopleList = ref.watch(peopleListProvider).valueOrNull ?? [];
-                          final personNameMap = {for (var p in peopleList) p.uuid: p.name};
+                          final peopleList =
+                              ref.watch(peopleListProvider).valueOrNull ?? [];
+                          final personNameMap = {
+                            for (var p in peopleList) p.uuid: p.name
+                          };
 
                           final subNameMap = <String, String>{};
                           for (final cat in categoryMap.values) {
                             for (final sub in cat.subcategories) {
                               subNameMap[sub.id] = sub.name;
-                              if (sub.uuid != null) subNameMap[sub.uuid!] = sub.name;
+                              if (sub.uuid != null) {
+                                subNameMap[sub.uuid!] = sub.name;
+                              }
                             }
                           }
 
@@ -297,48 +352,66 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                           if (_breakdownTab == BreakdownTab.familyMember) {
                             final map = <String, double>{};
                             for (final exp in data.expenses) {
-                              if (exp.isDeleted || exp.status == ExpenseStatus.cancelled) continue;
+                              if (exp.isDeleted ||
+                                  exp.status == ExpenseStatus.cancelled) {
+                                continue;
+                              }
                               if (exp.allocations.isNotEmpty) {
                                 for (final alloc in exp.allocations) {
-                                  final pName = personNameMap[alloc.personId] ?? alloc.personName;
-                                  final name = pName.trim().isNotEmpty ? pName : 'Household (General)';
+                                  final pName = personNameMap[alloc.personId] ??
+                                      alloc.personName;
+                                  final name = pName.trim().isNotEmpty
+                                      ? pName
+                                      : 'Household (General)';
                                   map[name] = (map[name] ?? 0.0) + alloc.amount;
                                 }
                               } else if (exp.personId != null &&
                                   exp.personId!.isNotEmpty &&
                                   exp.personId != 'household') {
-                                final name = personNameMap[exp.personId!] ?? 'Family Member';
+                                final name = personNameMap[exp.personId!] ??
+                                    'Family Member';
                                 map[name] = (map[name] ?? 0.0) + exp.amount;
                               } else {
                                 map['Household (General)'] =
-                                    (map['Household (General)'] ?? 0.0) + exp.amount;
+                                    (map['Household (General)'] ?? 0.0) +
+                                        exp.amount;
                               }
                             }
                             entries = map.entries.toList()
                               ..sort((a, b) => b.value.compareTo(a.value));
-                          } else if (_breakdownTab == BreakdownTab.subcategory) {
+                          } else if (_breakdownTab ==
+                              BreakdownTab.subcategory) {
                             final map = <String, double>{};
                             for (final exp in data.expenses) {
-                              if (exp.isDeleted || exp.status == ExpenseStatus.cancelled) continue;
+                              if (exp.isDeleted ||
+                                  exp.status == ExpenseStatus.cancelled) {
+                                continue;
+                              }
                               final subId = exp.subcategoryId;
                               String displayName;
-                              if (subId != null && subNameMap.containsKey(subId)) {
+                              if (subId != null &&
+                                  subNameMap.containsKey(subId)) {
                                 displayName = subNameMap[subId]!;
-                              } else if (subId != null && subId.trim().isNotEmpty) {
+                              } else if (subId != null &&
+                                  subId.trim().isNotEmpty) {
                                 displayName = subId;
                               } else {
-                                final catName = categoryMap[exp.categoryId]?.name ??
-                                    exp.categoryId.replaceAll('cat_', '').toUpperCase();
+                                final catName =
+                                    categoryMap[exp.categoryId]?.name ??
+                                        exp.categoryId
+                                            .replaceAll('cat_', '')
+                                            .toUpperCase();
                                 displayName = '$catName (General)';
                               }
-                              map[displayName] = (map[displayName] ?? 0.0) + exp.amount;
+                              map[displayName] =
+                                  (map[displayName] ?? 0.0) + exp.amount;
                             }
                             entries = map.entries.toList()
                               ..sort((a, b) => b.value.compareTo(a.value));
                           } else {
                             entries = data.categoryBreakdown.entries.map((e) {
                               final name = categoryMap[e.key]?.name ??
-                                   e.key.replaceAll('cat_', '').toUpperCase();
+                                  e.key.replaceAll('cat_', '').toUpperCase();
                               return MapEntry(name, e.value);
                             }).toList();
                           }
@@ -347,9 +420,11 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(16.0),
                               child: entries.isEmpty
-                                  ? Text(_breakdownTab == BreakdownTab.familyMember
+                                  ? Text(_breakdownTab ==
+                                          BreakdownTab.familyMember
                                       ? 'No family member expense data for this period.'
-                                      : (_breakdownTab == BreakdownTab.subcategory
+                                      : (_breakdownTab ==
+                                              BreakdownTab.subcategory
                                           ? 'No subcategory data for this period.'
                                           : 'No category data for this period.'))
                                   : Column(
@@ -367,123 +442,191 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                         ),
                                         const SizedBox(height: 8),
                                         ...entries.map((e) {
-                                          final catPercent =
-                                              total > 0 ? (e.value / total) * 100 : 0.0;
+                                          final catPercent = total > 0
+                                              ? (e.value / total) * 100
+                                              : 0.0;
                                           return Material(
                                             color: Colors.transparent,
                                             child: InkWell(
-                                              borderRadius: BorderRadius.circular(8),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                               onTap: () {
                                                 final List<Expense> matching;
-                                                if (_breakdownTab == BreakdownTab.familyMember) {
-                                                  matching = data.expenses.where((exp) {
+                                                if (_breakdownTab ==
+                                                    BreakdownTab.familyMember) {
+                                                  matching = data.expenses
+                                                      .where((exp) {
                                                     if (exp.isDeleted ||
-                                                        exp.status == ExpenseStatus.cancelled) {
+                                                        exp.status ==
+                                                            ExpenseStatus
+                                                                .cancelled) {
                                                       return false;
                                                     }
-                                                    if (e.key == 'Household (General)') {
-                                                      if (exp.allocations.isEmpty &&
-                                                          (exp.personId == null ||
-                                                              exp.personId!.isEmpty ||
-                                                              exp.personId == 'household')) {
+                                                    if (e.key ==
+                                                        'Household (General)') {
+                                                      if (exp.allocations
+                                                              .isEmpty &&
+                                                          (exp.personId ==
+                                                                  null ||
+                                                              exp.personId!
+                                                                  .isEmpty ||
+                                                              exp.personId ==
+                                                                  'household')) {
                                                         return true;
                                                       }
                                                       return exp.allocations
-                                                          .any((a) => a.personId == 'household');
+                                                          .any((a) =>
+                                                              a.personId ==
+                                                              'household');
                                                     }
-                                                    final targetPerson = peopleList
-                                                        .where((p) => p.name == e.key)
-                                                        .firstOrNull;
+                                                    final targetPerson =
+                                                        peopleList
+                                                            .where((p) =>
+                                                                p.name == e.key)
+                                                            .firstOrNull;
                                                     if (targetPerson != null) {
-                                                      if (exp.personId == targetPerson.uuid) {
+                                                      if (exp.personId ==
+                                                          targetPerson.uuid) {
                                                         return true;
                                                       }
                                                       if (exp.allocations.any(
-                                                          (a) => a.personId == targetPerson.uuid)) {
+                                                          (a) =>
+                                                              a.personId ==
+                                                              targetPerson
+                                                                  .uuid)) {
                                                         return true;
                                                       }
                                                     }
                                                     return false;
                                                   }).toList();
-                                                } else if (_breakdownTab == BreakdownTab.subcategory) {
-                                                  matching = data.expenses.where((exp) {
+                                                } else if (_breakdownTab ==
+                                                    BreakdownTab.subcategory) {
+                                                  matching = data.expenses
+                                                      .where((exp) {
                                                     if (exp.isDeleted ||
-                                                        exp.status == ExpenseStatus.cancelled) {
+                                                        exp.status ==
+                                                            ExpenseStatus
+                                                                .cancelled) {
                                                       return false;
                                                     }
-                                                    final subId = exp.subcategoryId;
+                                                    final subId =
+                                                        exp.subcategoryId;
                                                     String displayName;
                                                     if (subId != null &&
-                                                        subNameMap.containsKey(subId)) {
-                                                      displayName = subNameMap[subId]!;
+                                                        subNameMap.containsKey(
+                                                            subId)) {
+                                                      displayName =
+                                                          subNameMap[subId]!;
                                                     } else if (subId != null &&
-                                                        subId.trim().isNotEmpty) {
+                                                        subId
+                                                            .trim()
+                                                            .isNotEmpty) {
                                                       displayName = subId;
                                                     } else {
-                                                      final catName = categoryMap[exp.categoryId]?.name ??
-                                                          exp.categoryId
-                                                              .replaceAll('cat_', '')
-                                                              .toUpperCase();
-                                                      displayName = '$catName (General)';
+                                                      final catName =
+                                                          categoryMap[exp
+                                                                      .categoryId]
+                                                                  ?.name ??
+                                                              exp.categoryId
+                                                                  .replaceAll(
+                                                                      'cat_',
+                                                                      '')
+                                                                  .toUpperCase();
+                                                      displayName =
+                                                          '$catName (General)';
                                                     }
                                                     return displayName == e.key;
                                                   }).toList();
                                                 } else {
-                                                  matching = data.expenses.where((exp) {
+                                                  matching = data.expenses
+                                                      .where((exp) {
                                                     if (exp.isDeleted ||
-                                                        exp.status == ExpenseStatus.cancelled) {
+                                                        exp.status ==
+                                                            ExpenseStatus
+                                                                .cancelled) {
                                                       return false;
                                                     }
-                                                    final catName = categoryMap[exp.categoryId]?.name ??
+                                                    final catName = categoryMap[
+                                                                exp.categoryId]
+                                                            ?.name ??
                                                         exp.categoryId
-                                                            .replaceAll('cat_', '')
+                                                            .replaceAll(
+                                                                'cat_', '')
                                                             .toUpperCase();
-                                                    return exp.categoryId == e.key || catName == e.key;
+                                                    return exp.categoryId ==
+                                                            e.key ||
+                                                        catName == e.key;
                                                   }).toList();
                                                 }
 
                                                 showCategoryExpenseDetailSheet(
                                                   context: context,
                                                   ref: ref,
-                                                  title: _breakdownTab == BreakdownTab.familyMember
+                                                  title: _breakdownTab ==
+                                                          BreakdownTab
+                                                              .familyMember
                                                       ? '${e.key} Expenses'
                                                       : e.key,
-                                                  isSubcategory: _breakdownTab == BreakdownTab.subcategory,
+                                                  isSubcategory:
+                                                      _breakdownTab ==
+                                                          BreakdownTab
+                                                              .subcategory,
                                                   totalAmount: e.value,
                                                   expenses: matching,
                                                   categoryMap: categoryMap,
-                                                  timeframeLabel: selectedPeriod.label,
+                                                  timeframeLabel:
+                                                      selectedPeriod.label,
                                                 );
                                               },
                                               child: Padding(
                                                 padding:
-                                                    const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 6.0,
+                                                        horizontal: 4.0),
                                                 child: Column(
                                                   children: [
                                                     Row(
                                                       mainAxisAlignment:
-                                                          MainAxisAlignment.spaceBetween,
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
                                                       children: [
                                                         Expanded(
                                                           child: Text(e.key,
                                                               style: const TextStyle(
-                                                                  fontWeight: FontWeight.bold),
-                                                              overflow: TextOverflow.ellipsis),
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold),
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis),
                                                         ),
-                                                        Text(CurrencyFormatters.format(e.value),
+                                                        Text(
+                                                            CurrencyFormatters
+                                                                .format(
+                                                                    e.value),
                                                             style: const TextStyle(
-                                                                fontWeight: FontWeight.bold)),
-                                                        const SizedBox(width: 4),
-                                                        const Icon(Icons.chevron_right,
-                                                            size: 16, color: Colors.grey),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold)),
+                                                        const SizedBox(
+                                                            width: 4),
+                                                        const Icon(
+                                                            Icons.chevron_right,
+                                                            size: 16,
+                                                            color: Colors.grey),
                                                       ],
                                                     ),
                                                     const SizedBox(height: 4),
                                                     LinearProgressIndicator(
-                                                      value: (catPercent / 100).clamp(0.0, 1.0),
-                                                      backgroundColor: Colors.grey[200],
-                                                      color: AppTheme.primaryColor,
-                                                      borderRadius: BorderRadius.circular(4),
+                                                      value: (catPercent / 100)
+                                                          .clamp(0.0, 1.0),
+                                                      backgroundColor:
+                                                          Colors.grey[200],
+                                                      color:
+                                                          AppTheme.primaryColor,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              4),
                                                     ),
                                                   ],
                                                 ),
@@ -513,13 +656,20 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       children: [
         Row(
           children: [
-            Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            Container(
+                width: 12,
+                height: 12,
+                decoration:
+                    BoxDecoration(color: color, shape: BoxShape.circle)),
             const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            Text(label,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
           ],
         ),
         const SizedBox(height: 4),
-        Text(CurrencyFormatters.formatCompact(amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+        Text(CurrencyFormatters.formatCompact(amount),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
       ],
     );
   }

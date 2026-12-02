@@ -79,12 +79,8 @@ void main() {
     }
   });
 
-  test('metered utilities accept independent numeric readings', () {
-    for (final subcategory in [
-      'sub_util_elec',
-      'sub_util_gas',
-      'sub_util_water'
-    ]) {
+  test('electricity and gas have readings while water does not', () {
+    for (final subcategory in ['sub_util_elec', 'sub_util_gas']) {
       final keys = expenseDetailFields('cat_utilities', subcategory)
           .map((field) => field.key);
       expect(keys, containsAll(['previousReading', 'currentReading']));
@@ -94,6 +90,11 @@ void main() {
         isNull,
       );
     }
+    expect(
+      expenseDetailFields('cat_utilities', 'sub_util_water')
+          .map((field) => field.key),
+      isNot(contains('currentReading')),
+    );
     expect(
       expenseDetailFields('cat_utilities', 'sub_util_internet')
           .map((field) => field.key),

@@ -105,6 +105,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen>
 
   void _startVipOwnerHourlySync() {
     _vipHourlyBackupTimer?.cancel();
+    if (ref.read(authProvider).uid == 'local_preview') return;
     unawaited(_triggerVipOwnerSync());
     _vipHourlyBackupTimer = Timer.periodic(
       const Duration(hours: 1),
@@ -113,7 +114,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen>
   }
 
   Future<void> _triggerVipOwnerSync() async {
-    if (_vipSyncRunning || !mounted || !CloudBackupService.isVipOwnerUser()) {
+    if (_vipSyncRunning ||
+        !mounted ||
+        ref.read(authProvider).uid == 'local_preview' ||
+        !CloudBackupService.isVipOwnerUser()) {
       return;
     }
     _vipSyncRunning = true;
@@ -374,7 +378,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen>
               NavigationDestination(
                 icon: Icon(Icons.pie_chart_outline),
                 selectedIcon: Icon(Icons.pie_chart),
-                label: 'Analytics',
+                label: 'Reports',
               ),
               NavigationDestination(
                 icon: Icon(Icons.grid_view_outlined),

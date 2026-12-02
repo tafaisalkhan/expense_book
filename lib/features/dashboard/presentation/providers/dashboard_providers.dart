@@ -68,6 +68,7 @@ final dashboardTimeframeProvider =
 
 final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   final repo = ref.watch(expenseRepositoryProvider);
+  final categoryRepo = ref.watch(categoryRepositoryProvider);
   final timeframe = ref.watch(dashboardTimeframeProvider);
 
   final now = DateTime.now();
@@ -148,8 +149,10 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   );
 
   // 3. Today, Yesterday, Month Totals
-  final startOfMonthIso = DateFormatters.formatDateIso(DateTime(now.year, now.month, 1));
-  final endOfMonthIso = DateFormatters.formatDateIso(DateTime(now.year, now.month + 1, 0));
+  final startOfMonthIso =
+      DateFormatters.formatDateIso(DateTime(now.year, now.month, 1));
+  final endOfMonthIso =
+      DateFormatters.formatDateIso(DateTime(now.year, now.month + 1, 0));
 
   final todayTotal = await repo.getTotalSpentForPeriod(
     startDate: todayIso,
@@ -188,7 +191,8 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
       date: startDate,
     ));
     highestSpendLabel = todayTotal >= yesterdayTotal ? 'Today' : 'Yesterday';
-    highestSpendAmount = todayTotal >= yesterdayTotal ? todayTotal : yesterdayTotal;
+    highestSpendAmount =
+        todayTotal >= yesterdayTotal ? todayTotal : yesterdayTotal;
   } else if (timeframe == DashboardTimeframe.week) {
     // 7 Daily Points (Mon..Sun)
     for (int i = 0; i < 7; i++) {
@@ -264,7 +268,8 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
 
       if (weekTotal > highestSpendAmount) {
         highestSpendAmount = weekTotal;
-        highestSpendLabel = '$label ($startDay-$endDay ${DateFormat('MMM').format(startDateObj)})';
+        highestSpendLabel =
+            '$label ($startDay-$endDay ${DateFormat('MMM').format(startDateObj)})';
       }
     }
   } else if (timeframe == DashboardTimeframe.year) {
@@ -296,10 +301,23 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   // 5. Top Category
   String topCatName = 'None';
   double topCatAmount = 0.0;
+  final categories = await categoryRepo.getCategories(activeOnly: false);
+  final categoryNames = <String, String>{
+    for (final category in categories) ...{
+      category.id: category.name,
+      if (category.uuid != null) category.uuid!: category.name,
+    },
+  };
   categoryBreakdown.forEach((catId, amt) {
     if (amt > topCatAmount) {
       topCatAmount = amt;
-      topCatName = catId;
+      topCatName = categoryNames[catId] ??
+          catId
+              .replaceFirst('cat_', '')
+              .split('_')
+              .where((word) => word.isNotEmpty)
+              .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+              .join(' ');
     }
   });
 

@@ -161,7 +161,7 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard>
                 ]),
                 const SizedBox(height: 10),
                 Text(
-                    'Sign in with Google for automatic daily 12:00 PM ZIP cloud backup and an ad-free experience. Free users can use local device backup above.',
+                    'Sign in with Google for automatic daily 12:00 AM ZIP cloud backup and an ad-free experience. Free users can use local device backup above.',
                     style: TextStyle(
                         color: colors.onSurfaceVariant, height: 1.45)),
                 const SizedBox(height: 10),
@@ -291,10 +291,10 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard>
                             child: Text('Every 1 hour (VIP Auto-Sync)')),
                         DropdownMenuItem(
                             value: 'daily',
-                            child: Text('Every day at 12:00 PM')),
+                            child: Text('Every day at 12:00 AM')),
                         DropdownMenuItem(
                             value: 'weekly',
-                            child: Text('Every week at 12:00 PM'))
+                            child: Text('Every week at 12:00 AM'))
                       ],
                       onChanged: busy || !Platform.isAndroid
                           ? null
@@ -308,8 +308,8 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard>
                                       : value == 'hourly'
                                           ? 'Scheduled automatic 1-hour ZIP cloud backup.'
                                           : value == 'weekly'
-                                              ? 'Scheduled weekly 12:00 PM ZIP cloud backup.'
-                                              : 'Scheduled daily 12:00 PM ZIP cloud backup.';
+                                              ? 'Scheduled weekly 12:00 AM ZIP cloud backup.'
+                                              : 'Scheduled daily 12:00 AM ZIP cloud backup.';
                                 });
                               }
                             }),
@@ -330,7 +330,7 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard>
                                 return 'Network preference saved.';
                               })),
                   const Text(
-                      'Runs automatically around 12:00 PM when Android allows.'),
+                      'Runs automatically around 12:00 AM when Android allows.'),
                 ],
                 const SizedBox(height: 10),
                 Text(
@@ -402,7 +402,7 @@ class _CloudBackupPlanDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-              'Automatically zip and save your expenses, images & voice notes to the cloud every day at 12:00 PM — plus enjoy 100% ad-free, unlimited receipt OCR, and 10 voice entries/day. Local device ZIP download stays free.'),
+              'Automatically zip and save your expenses, images & voice notes to the cloud every day at 12:00 AM — plus enjoy 100% ad-free, unlimited receipt OCR, and 10 voice entries/day. Local device ZIP download stays free.'),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,

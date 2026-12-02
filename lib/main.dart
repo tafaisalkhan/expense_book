@@ -12,9 +12,12 @@ import 'package:myexpence/features/navigation/app_router.dart';
 import 'package:myexpence/features/security/presentation/screens/app_lock_screen.dart';
 import 'package:myexpence/features/ads/presentation/widgets/ad_availability_notice.dart';
 import 'package:myexpence/features/backup/backup_scheduler.dart';
+import 'package:myexpence/features/legal/legal_consent_gate.dart';
+import 'package:myexpence/core/config/production_config_guard.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ProductionConfigGuard.validate();
 
   // Lock orientation strictly to portrait mode
   await SystemChrome.setPreferredOrientations([
@@ -75,9 +78,12 @@ class MyExpenseApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       routerConfig: appRouter,
       builder: (context, child) {
-        return AdAvailabilityNotice(
-          navigatorKey: appNavigatorKey,
-          child: AppLockOverlayWrapper(child: child ?? const SizedBox.shrink()),
+        return LegalConsentGate(
+          child: AdAvailabilityNotice(
+            navigatorKey: appNavigatorKey,
+            child:
+                AppLockOverlayWrapper(child: child ?? const SizedBox.shrink()),
+          ),
         );
       },
     );

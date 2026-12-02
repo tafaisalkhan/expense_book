@@ -13,6 +13,7 @@ import 'package:myexpence/features/subscription/domain/services/local_data_backu
 import 'package:myexpence/features/support/support_actions.dart';
 import 'package:myexpence/features/support/support_dialog.dart';
 import 'package:myexpence/features/backup/cloud_backup_card.dart';
+import 'package:myexpence/features/legal/legal_documents.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -22,7 +23,8 @@ class MoreScreen extends ConsumerWidget {
     final authUser = ref.watch(authProvider);
     final isAdsRemoved = ref.watch(isAdsRemovedProvider);
     final adState = ref.watch(adNotifierProvider);
-    final requiresRewardedAd = !isAdsRemoved && !adState.noFillThisLaunch && adState.rewardedReady;
+    final requiresRewardedAd =
+        !isAdsRemoved && !adState.noFillThisLaunch && adState.rewardedReady;
 
     return Scaffold(
       appBar: AppBar(
@@ -33,7 +35,8 @@ class MoreScreen extends ConsumerWidget {
         children: [
           // Google Profile & Account Card (Firebase for Login only)
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -44,8 +47,12 @@ class MoreScreen extends ConsumerWidget {
                         radius: 24,
                         backgroundColor: AppTheme.primaryColor,
                         child: Text(
-                          (authUser.displayName ?? authUser.email ?? 'G')[0].toUpperCase(),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                          (authUser.displayName ?? authUser.email ?? 'G')[0]
+                              .toUpperCase(),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -55,15 +62,21 @@ class MoreScreen extends ConsumerWidget {
                           children: [
                             Text(
                               authUser.displayName ??
-                                  (kDebugMode ? 'Test User (Local Mode)' : 'Google User'),
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  (kDebugMode
+                                      ? 'Test User (Local Mode)'
+                                      : 'Google User'),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 16),
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               authUser.email ??
-                                  (kDebugMode ? 'No login required (Test Mode)' : 'Not logged in'),
-                              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                                  (kDebugMode
+                                      ? 'No login required (Test Mode)'
+                                      : 'Not logged in'),
+                              style: TextStyle(
+                                  fontSize: 13, color: Colors.grey[700]),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
@@ -103,7 +116,8 @@ class MoreScreen extends ConsumerWidget {
                                   ),
                                   actions: [
                                     TextButton(
-                                      onPressed: () => Navigator.pop(ctx, false),
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
                                       child: const Text('Cancel'),
                                     ),
                                     ElevatedButton(
@@ -132,7 +146,8 @@ class MoreScreen extends ConsumerWidget {
                                           Expanded(
                                             child: Text(
                                               'Signing out & flushing device data...',
-                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.bold),
                                             ),
                                           ),
                                         ],
@@ -144,7 +159,8 @@ class MoreScreen extends ConsumerWidget {
                                 await ref.read(authProvider.notifier).signOut();
 
                                 if (context.mounted) {
-                                  Navigator.of(context, rootNavigator: true).pop();
+                                  Navigator.of(context, rootNavigator: true)
+                                      .pop();
 
                                   await showDialog(
                                     context: context,
@@ -152,7 +168,8 @@ class MoreScreen extends ConsumerWidget {
                                     builder: (ctx) => AlertDialog(
                                       title: const Row(
                                         children: [
-                                          Icon(Icons.check_circle, color: Colors.green),
+                                          Icon(Icons.check_circle,
+                                              color: Colors.green),
                                           SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
@@ -169,7 +186,8 @@ class MoreScreen extends ConsumerWidget {
                                       actions: [
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppTheme.primaryColor,
+                                            backgroundColor:
+                                                AppTheme.primaryColor,
                                             foregroundColor: Colors.white,
                                           ),
                                           onPressed: () {
@@ -185,7 +203,8 @@ class MoreScreen extends ConsumerWidget {
                               }
                             },
                             icon: const Icon(Icons.logout, size: 16),
-                            label: const Text('Sign Out', overflow: TextOverflow.ellipsis),
+                            label: const Text('Sign Out',
+                                overflow: TextOverflow.ellipsis),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -205,7 +224,8 @@ class MoreScreen extends ConsumerWidget {
                                 builder: (ctx) => AlertDialog(
                                   title: const Row(
                                     children: [
-                                      Icon(Icons.warning_amber_rounded, color: Colors.red),
+                                      Icon(Icons.warning_amber_rounded,
+                                          color: Colors.red),
                                       SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
@@ -220,7 +240,8 @@ class MoreScreen extends ConsumerWidget {
                                   ),
                                   actions: [
                                     TextButton(
-                                      onPressed: () => Navigator.pop(ctx, false),
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
                                       child: const Text('Cancel'),
                                     ),
                                     ElevatedButton(
@@ -249,7 +270,8 @@ class MoreScreen extends ConsumerWidget {
                                           Expanded(
                                             child: Text(
                                               'Deleting account & wiping all data...',
-                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.bold),
                                             ),
                                           ),
                                         ],
@@ -258,21 +280,26 @@ class MoreScreen extends ConsumerWidget {
                                   ),
                                 );
 
-                                await ref.read(authProvider.notifier).deleteAccount();
+                                await ref
+                                    .read(authProvider.notifier)
+                                    .deleteAccount();
 
                                 if (context.mounted) {
-                                  Navigator.of(context, rootNavigator: true).pop();
+                                  Navigator.of(context, rootNavigator: true)
+                                      .pop();
                                   context.go('/login');
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Row(
                                         children: [
-                                          Icon(Icons.check_circle, color: Colors.white, size: 20),
+                                          Icon(Icons.check_circle,
+                                              color: Colors.white, size: 20),
                                           SizedBox(width: 10),
                                           Expanded(
                                             child: Text(
                                               'Account deleted & logged out successfully.',
-                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.bold),
                                             ),
                                           ),
                                         ],
@@ -285,7 +312,8 @@ class MoreScreen extends ConsumerWidget {
                               }
                             },
                             icon: const Icon(Icons.delete_forever, size: 16),
-                            label: const Text('Delete Account', overflow: TextOverflow.ellipsis),
+                            label: const Text('Delete Account',
+                                overflow: TextOverflow.ellipsis),
                           ),
                         ),
                       ],
@@ -315,9 +343,12 @@ class MoreScreen extends ConsumerWidget {
             return Card(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: isAdsRemoved ? Colors.green : Colors.amber),
+                side: BorderSide(
+                    color: isAdsRemoved ? Colors.green : Colors.amber),
               ),
-              color: isAdsRemoved ? Colors.green.withValues(alpha: 0.08) : Colors.amber.withValues(alpha: 0.1),
+              color: isAdsRemoved
+                  ? Colors.green.withValues(alpha: 0.08)
+                  : Colors.amber.withValues(alpha: 0.1),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -341,7 +372,8 @@ class MoreScreen extends ConsumerWidget {
                                     : hasSubAdFree
                                         ? 'Ad-Free via Cloud Subscription ✅'
                                         : 'Remove All Ads',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 16),
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -350,7 +382,8 @@ class MoreScreen extends ConsumerWidget {
                                     : hasSubAdFree
                                         ? 'All banner, interstitial & rewarded ads are automatically hidden while your Cloud Backup subscription is active!'
                                         : 'One-time Google Play purchase ($removeAdsPrice). Bypasses all Rewarded Ads for Location, SMS, Download & Restore!',
-                                style: TextStyle(fontSize: 12, color: Colors.grey[800]),
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey[800]),
                               ),
                             ],
                           ),
@@ -362,17 +395,24 @@ class MoreScreen extends ConsumerWidget {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: isAdsRemoved ? Colors.green[700] : Colors.amber[800],
+                          backgroundColor: isAdsRemoved
+                              ? Colors.green[700]
+                              : Colors.amber[800],
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: isAdsRemoved
                             ? null
                             : () async {
-                                await ref.read(adNotifierProvider.notifier).purchaseRemoveAds();
+                                await ref
+                                    .read(adNotifierProvider.notifier)
+                                    .purchaseRemoveAds();
                                 if (context.mounted) {
-                                  final isNowRemoved = ref.read(adNotifierProvider).adsSuppressed;
+                                  final isNowRemoved = ref
+                                      .read(adNotifierProvider)
+                                      .adsSuppressed;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
@@ -380,19 +420,24 @@ class MoreScreen extends ConsumerWidget {
                                             ? '🎉 Ads Removed permanently! Unrestricted access unlocked.'
                                             : 'ℹ️ Purchase request processed.',
                                       ),
-                                      backgroundColor: isNowRemoved ? Colors.green : Colors.blue,
+                                      backgroundColor: isNowRemoved
+                                          ? Colors.green
+                                          : Colors.blue,
                                     ),
                                   );
                                 }
                               },
-                        icon: Icon(isAdsRemoved ? Icons.verified : Icons.shopping_bag, size: 18),
+                        icon: Icon(
+                            isAdsRemoved ? Icons.verified : Icons.shopping_bag,
+                            size: 18),
                         label: Text(
                           hasPermanentRemoveAds
                               ? 'Ads Removed Permanently ✅'
                               : hasSubAdFree
                                   ? 'Ads Hidden (Subscription Active) ✅'
                                   : 'Remove Ads ($removeAdsPrice)',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
                     ),
@@ -401,18 +446,22 @@ class MoreScreen extends ConsumerWidget {
                       Center(
                         child: TextButton.icon(
                           onPressed: () async {
-                            await ref.read(adNotifierProvider.notifier).resetAds();
+                            await ref
+                                .read(adNotifierProvider.notifier)
+                                .resetAds();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('🔄 Ads enabled again for testing!'),
+                                  content:
+                                      Text('🔄 Ads enabled again for testing!'),
                                   backgroundColor: Colors.blue,
                                 ),
                               );
                             }
                           },
                           icon: const Icon(Icons.refresh, size: 16),
-                          label: const Text('Reset / Enable Ads (Testing)', style: TextStyle(fontSize: 12)),
+                          label: const Text('Reset / Enable Ads (Testing)',
+                              style: TextStyle(fontSize: 12)),
                         ),
                       ),
                     ],
@@ -421,9 +470,12 @@ class MoreScreen extends ConsumerWidget {
                       Center(
                         child: TextButton.icon(
                           onPressed: () async {
-                            await ref.read(adNotifierProvider.notifier).restorePurchases();
+                            await ref
+                                .read(adNotifierProvider.notifier)
+                                .restorePurchases();
                             if (context.mounted) {
-                              final isNowRemoved = ref.read(adNotifierProvider).adsSuppressed;
+                              final isNowRemoved =
+                                  ref.read(adNotifierProvider).adsSuppressed;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
@@ -431,13 +483,16 @@ class MoreScreen extends ConsumerWidget {
                                         ? '🎉 Google Play purchase restored! Ads Removed permanently.'
                                         : 'ℹ️ Google Play restore check completed.',
                                   ),
-                                  backgroundColor: isNowRemoved ? Colors.green : Colors.blue,
+                                  backgroundColor:
+                                      isNowRemoved ? Colors.green : Colors.blue,
                                 ),
                               );
                             }
                           },
                           icon: const Icon(Icons.restore, size: 16),
-                          label: const Text('Already Purchased? Restore Purchases', style: TextStyle(fontSize: 12)),
+                          label: const Text(
+                              'Already Purchased? Restore Purchases',
+                              style: TextStyle(fontSize: 12)),
                         ),
                       ),
                     ],
@@ -453,56 +508,81 @@ class MoreScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.receipt_long, color: AppTheme.primaryColor),
-                  title: const Text('All Expenses & History', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('View and filter all expenses by type, date, or category'),
+                  leading: const Icon(Icons.receipt_long,
+                      color: AppTheme.primaryColor),
+                  title: const Text('All Expenses & History',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'View and filter all expenses by type, date, or category'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
-                    ref.read(adNotifierProvider.notifier).recordNavigation(context);
+                    ref
+                        .read(adNotifierProvider.notifier)
+                        .recordNavigation(context);
                     context.push('/expenses');
                   },
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.account_balance_wallet, color: AppTheme.primaryColor),
-                  title: const Text('Monthly & Category Budgets', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('Set monthly limits and receive alert warnings'),
+                  leading: const Icon(Icons.account_balance_wallet,
+                      color: AppTheme.primaryColor),
+                  title: const Text('Monthly & Category Budgets',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'Set monthly limits and receive alert warnings'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
-                    ref.read(adNotifierProvider.notifier).recordNavigation(context);
+                    ref
+                        .read(adNotifierProvider.notifier)
+                        .recordNavigation(context);
                     context.push('/budgets');
                   },
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.calendar_month, color: AppTheme.primaryColor),
-                  title: const Text('Expense Calendar', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('View monthly spending as a calendar or sortable bars'),
+                  leading: const Icon(Icons.calendar_month,
+                      color: AppTheme.primaryColor),
+                  title: const Text('Expense Calendar',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'View monthly spending as a calendar or sortable bars'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
-                    ref.read(adNotifierProvider.notifier).recordNavigation(context);
+                    ref
+                        .read(adNotifierProvider.notifier)
+                        .recordNavigation(context);
                     context.push('/calendar');
                   },
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.people, color: AppTheme.primaryColor),
-                  title: const Text('Family Members & Profiles', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('Manage household members and student profiles'),
+                  leading:
+                      const Icon(Icons.people, color: AppTheme.primaryColor),
+                  title: const Text('Family Members & Profiles',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'Manage household members and student profiles'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
-                    ref.read(adNotifierProvider.notifier).recordNavigation(context);
+                    ref
+                        .read(adNotifierProvider.notifier)
+                        .recordNavigation(context);
                     context.push('/people');
                   },
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.category, color: AppTheme.primaryColor),
-                  title: const Text('Categories & Subcategories', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('View and configure default spending taxonomy'),
+                  leading:
+                      const Icon(Icons.category, color: AppTheme.primaryColor),
+                  title: const Text('Categories & Subcategories',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'View and configure default spending taxonomy'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
-                    ref.read(adNotifierProvider.notifier).recordNavigation(context);
+                    ref
+                        .read(adNotifierProvider.notifier)
+                        .recordNavigation(context);
                     context.push('/categories');
                   },
                 ),
@@ -518,7 +598,8 @@ class MoreScreen extends ConsumerWidget {
                 ? 'NO ADS TODAY — AD-FREE. Support development with a review, share, or optional coffee.'
                 : 'Enjoying the app? Leave a review, share with friends, or support development with a coffee.';
             return Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -526,14 +607,16 @@ class MoreScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.favorite_outline, color: AppTheme.primaryColor),
+                        const Icon(Icons.favorite_outline,
+                            color: AppTheme.primaryColor),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             coffeeState.preview
                                 ? 'Support My Expence Book (Preview)'
                                 : 'Support My Expence Book',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16),
                           ),
                         ),
                       ],
@@ -546,30 +629,38 @@ class MoreScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.star_rounded, color: AppTheme.primaryColor),
-                      title: const Text('Rate on Google Play', style: TextStyle(fontWeight: FontWeight.w600)),
+                      leading: const Icon(Icons.star_rounded,
+                          color: AppTheme.primaryColor),
+                      title: const Text('Rate on Google Play',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => showDialog<void>(
                         context: context,
-                        builder: (_) => const SupportDialog(action: SupportAction.rate),
+                        builder: (_) =>
+                            const SupportDialog(action: SupportAction.rate),
                       ),
                     ),
                     const Divider(height: 1),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.ios_share_rounded, color: AppTheme.primaryColor),
-                      title: const Text('Share the App', style: TextStyle(fontWeight: FontWeight.w600)),
+                      leading: const Icon(Icons.ios_share_rounded,
+                          color: AppTheme.primaryColor),
+                      title: const Text('Share the App',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => showDialog<void>(
                         context: context,
-                        builder: (_) => const SupportDialog(action: SupportAction.share),
+                        builder: (_) =>
+                            const SupportDialog(action: SupportAction.share),
                       ),
                     ),
                     const Divider(height: 1),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.coffee_outlined, color: AppTheme.primaryColor),
-                      title: const Text('Buy Me a Coffee', style: TextStyle(fontWeight: FontWeight.w600)),
+                      leading: const Icon(Icons.coffee_outlined,
+                          color: AppTheme.primaryColor),
+                      title: const Text('Buy Me a Coffee',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(
                         coffeeState.product?.price != null
                             ? 'One-time support · ${coffeeState.product!.price}'
@@ -579,7 +670,8 @@ class MoreScreen extends ConsumerWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => showDialog<void>(
                         context: context,
-                        builder: (_) => const SupportDialog(action: SupportAction.coffee),
+                        builder: (_) =>
+                            const SupportDialog(action: SupportAction.coffee),
                       ),
                     ),
                   ],
@@ -589,7 +681,8 @@ class MoreScreen extends ConsumerWidget {
           }),
           const SizedBox(height: 16),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -597,23 +690,30 @@ class MoreScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.sd_storage, color: AppTheme.primaryColor),
+                      const Icon(Icons.sd_storage,
+                          color: AppTheme.primaryColor),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
                           'Local Data Download & Restore',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 16),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (requiresRewardedAd)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.purple,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text('🎬 AD', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white)),
+                          child: const Text('🎬 AD',
+                              style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white)),
                         ),
                     ],
                   ),
@@ -636,20 +736,27 @@ class MoreScreen extends ConsumerWidget {
                             backgroundColor: Colors.teal[700],
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
                           ),
                           onPressed: () {
-                            ref.read(adNotifierProvider.notifier).runWithRewardedAd(
+                            ref
+                                .read(adNotifierProvider.notifier)
+                                .runWithRewardedAd(
                               context,
                               featureName: 'Download Local Data',
                               onRewardGranted: () async {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('📦 Exporting expenses & database to file...')),
+                                    const SnackBar(
+                                        content: Text(
+                                            '📦 Exporting expenses & database to file...')),
                                   );
                                 }
-                                final localService = ref.read(localDataBackupServiceProvider);
-                                final result = await localService.downloadLocalDataFile(ref);
+                                final localService =
+                                    ref.read(localDataBackupServiceProvider);
+                                final result = await localService
+                                    .downloadLocalDataFile(ref);
                                 if (context.mounted) {
                                   showDialog(
                                     context: context,
@@ -657,8 +764,12 @@ class MoreScreen extends ConsumerWidget {
                                       title: Row(
                                         children: [
                                           Icon(
-                                            result.success ? Icons.check_circle : Icons.error,
-                                            color: result.success ? Colors.green : Colors.red,
+                                            result.success
+                                                ? Icons.check_circle
+                                                : Icons.error,
+                                            color: result.success
+                                                ? Colors.green
+                                                : Colors.red,
                                           ),
                                           const SizedBox(width: 8),
                                           const Text('Download Data'),
@@ -683,7 +794,9 @@ class MoreScreen extends ConsumerWidget {
                             );
                           },
                           icon: const Icon(Icons.download, size: 18),
-                          label: const Text('Download Data', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          label: const Text('Download Data',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13)),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -695,15 +808,20 @@ class MoreScreen extends ConsumerWidget {
                             foregroundColor: Colors.teal[800],
                             side: BorderSide(color: Colors.teal[300]!),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
                           ),
                           onPressed: () {
-                            ref.read(adNotifierProvider.notifier).runWithRewardedAd(
+                            ref
+                                .read(adNotifierProvider.notifier)
+                                .runWithRewardedAd(
                               context,
                               featureName: 'Restore Local Data',
                               onRewardGranted: () async {
-                                final localService = ref.read(localDataBackupServiceProvider);
-                                final result = await localService.restoreFromSelectedFile(ref);
+                                final localService =
+                                    ref.read(localDataBackupServiceProvider);
+                                final result = await localService
+                                    .restoreFromSelectedFile(ref);
                                 if (context.mounted) {
                                   showDialog(
                                     context: context,
@@ -711,8 +829,12 @@ class MoreScreen extends ConsumerWidget {
                                       title: Row(
                                         children: [
                                           Icon(
-                                            result.success ? Icons.check_circle : Icons.warning_amber,
-                                            color: result.success ? Colors.green : Colors.orange,
+                                            result.success
+                                                ? Icons.check_circle
+                                                : Icons.warning_amber,
+                                            color: result.success
+                                                ? Colors.green
+                                                : Colors.orange,
                                           ),
                                           const SizedBox(width: 8),
                                           const Text('Restore Data'),
@@ -735,7 +857,9 @@ class MoreScreen extends ConsumerWidget {
                             );
                           },
                           icon: const Icon(Icons.folder_open, size: 18),
-                          label: const Text('Restore Data', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          label: const Text('Restore Data',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13)),
                         ),
                       ),
                     ],
@@ -759,8 +883,10 @@ class MoreScreen extends ConsumerWidget {
                         ? '${preset.flag}  ${preset.name} (${currState.symbol})'
                         : '${currState.code} (${currState.symbol})';
                     return ListTile(
-                      leading: const Icon(Icons.currency_exchange, color: AppTheme.primaryColor),
-                      title: const Text('Default Currency', style: TextStyle(fontWeight: FontWeight.bold)),
+                      leading: const Icon(Icons.currency_exchange,
+                          color: AppTheme.primaryColor),
+                      title: const Text('Default Currency',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text(
                         'Active: $display • Tap to change',
                         style: const TextStyle(fontSize: 12),
@@ -775,29 +901,41 @@ class MoreScreen extends ConsumerWidget {
                   builder: (context, ref, _) {
                     final secState = ref.watch(securityNotifierProvider);
                     return SwitchListTile(
-                      secondary: const Icon(Icons.fingerprint, color: AppTheme.primaryColor),
-                      title: const Text('Fingerprint / Device Lock', style: TextStyle(fontWeight: FontWeight.bold)),
+                      secondary: const Icon(Icons.fingerprint,
+                          color: AppTheme.primaryColor),
+                      title: const Text('Fingerprint / Device Lock',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text(
                         secState.isAppLockEnabled
                             ? '🔒 Active — Fingerprint, Face ID or PIN required to open app'
                             : '🔓 Disabled — Tap to enable Fingerprint / PIN security shield',
-                        style: TextStyle(fontSize: 12, color: secState.isAppLockEnabled ? Colors.green[800] : Colors.grey[700]),
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: secState.isAppLockEnabled
+                                ? Colors.green[800]
+                                : Colors.grey[700]),
                       ),
                       value: secState.isAppLockEnabled,
                       onChanged: (bool value) async {
-                        final ok = await ref.read(securityNotifierProvider.notifier).toggleAppLock(value);
+                        final ok = await ref
+                            .read(securityNotifierProvider.notifier)
+                            .toggleAppLock(value);
                         if (!ok && value && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('⚠️ Authentication failed or device security not set up.'),
+                              content: Text(
+                                  '⚠️ Authentication failed or device security not set up.'),
                               backgroundColor: Colors.red,
                             ),
                           );
                         } else if (ok && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(value ? '🔒 App Lock Enabled! Fingerprint/PIN required to open MyExpense.' : '🔓 App Lock Disabled.'),
-                              backgroundColor: value ? Colors.green : Colors.grey[800],
+                              content: Text(value
+                                  ? '🔒 App Lock Enabled! Fingerprint/PIN required to open MyExpense.'
+                                  : '🔓 App Lock Disabled.'),
+                              backgroundColor:
+                                  value ? Colors.green : Colors.grey[800],
                             ),
                           );
                         }
@@ -807,9 +945,12 @@ class MoreScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.bug_report_outlined, color: Colors.deepOrange),
-                  title: const Text('App Startup Diagnostic Logs', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('View persistent runtime exception logs & diagnostic reports'),
+                  leading: const Icon(Icons.bug_report_outlined,
+                      color: Colors.deepOrange),
+                  title: const Text('App Startup Diagnostic Logs',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'View persistent runtime exception logs & diagnostic reports'),
                   onTap: () async {
                     final logs = await AppErrorLogger.getLogs();
                     if (context.mounted) {
@@ -826,15 +967,19 @@ class MoreScreen extends ConsumerWidget {
                           content: SizedBox(
                             width: double.maxFinite,
                             child: logs.isEmpty
-                                ? const Text('✅ No startup error logs recorded. App running smoothly!')
+                                ? const Text(
+                                    '✅ No startup error logs recorded. App running smoothly!')
                                 : ListView.separated(
                                     shrinkWrap: true,
                                     itemCount: logs.length,
-                                    separatorBuilder: (_, __) => const Divider(),
+                                    separatorBuilder: (_, __) =>
+                                        const Divider(),
                                     itemBuilder: (context, index) {
                                       return SelectableText(
                                         logs[index],
-                                        style: const TextStyle(fontSize: 11, fontFamily: 'monospace'),
+                                        style: const TextStyle(
+                                            fontSize: 11,
+                                            fontFamily: 'monospace'),
                                       );
                                     },
                                   ),
@@ -846,7 +991,8 @@ class MoreScreen extends ConsumerWidget {
                                   await AppErrorLogger.clearLogs();
                                   if (ctx.mounted) Navigator.pop(ctx);
                                 },
-                                child: const Text('Clear Logs', style: TextStyle(color: Colors.red)),
+                                child: const Text('Clear Logs',
+                                    style: TextStyle(color: Colors.red)),
                               ),
                             ElevatedButton(
                               onPressed: () => Navigator.pop(ctx),
@@ -860,18 +1006,34 @@ class MoreScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.privacy_tip_outlined, color: AppTheme.primaryColor),
-                  title: const Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('How your expense data, backups & sign-in are handled'),
+                  leading: const Icon(Icons.privacy_tip_outlined,
+                      color: AppTheme.primaryColor),
+                  title: const Text('Privacy Policy',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'How your expense data, backups & sign-in are handled'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _showPrivacyPolicyDialog(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.gavel_outlined,
+                      color: AppTheme.primaryColor),
+                  title: const Text('Terms of Service',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text('Review the terms you accepted'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showTermsDialog(context),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.info_outline, color: Colors.grey),
                   title: const Text('MyExpense Version'),
-                  subtitle: const Text('1.3.15+50 (Cloud Backup, Support & Play Updates)'),
-                  onTap: () => ref.read(supportActionsProvider.notifier).checkForAppUpdate(force: true),
+                  subtitle: const Text(
+                      '1.3.22+57 (Midnight Backup & Modular Reports)'),
+                  onTap: () => ref
+                      .read(supportActionsProvider.notifier)
+                      .checkForAppUpdate(force: true),
                 ),
               ],
             ),
@@ -913,12 +1075,14 @@ class MoreScreen extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.currency_exchange, color: AppTheme.primaryColor),
+                          const Icon(Icons.currency_exchange,
+                              color: AppTheme.primaryColor),
                           const SizedBox(width: 8),
                           const Expanded(
                             child: Text(
                               'Select App Currency',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                           ),
                           IconButton(
@@ -929,13 +1093,15 @@ class MoreScreen extends ConsumerWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 4),
                       child: TextField(
                         decoration: InputDecoration(
                           hintText: 'Search currency (e.g. USD, EUR, Rs, ₹)...',
                           prefixIcon: const Icon(Icons.search),
                           isDense: true,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         onChanged: (val) => setModalState(() => query = val),
                       ),
@@ -952,8 +1118,11 @@ class MoreScreen extends ConsumerWidget {
                               leading: const CircleAvatar(
                                 child: Icon(Icons.edit, size: 18),
                               ),
-                              title: const Text('Custom Currency Symbol', style: TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: const Text('Enter any custom currency code and symbol'),
+                              title: const Text('Custom Currency Symbol',
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.bold)),
+                              subtitle: const Text(
+                                  'Enter any custom currency code and symbol'),
                               onTap: () {
                                 Navigator.pop(ctx);
                                 _showCustomCurrencyDialog(context, ref);
@@ -961,22 +1130,30 @@ class MoreScreen extends ConsumerWidget {
                             );
                           }
                           final c = filtered[idx];
-                          final isSelected = activeCurr.symbol == c.symbol || activeCurr.code == c.code;
+                          final isSelected = activeCurr.symbol == c.symbol ||
+                              activeCurr.code == c.code;
                           return ListTile(
-                            leading: Text(c.flag, style: const TextStyle(fontSize: 24)),
-                            title: Text('${c.name} (${c.symbol})', style: const TextStyle(fontWeight: FontWeight.w600)),
+                            leading: Text(c.flag,
+                                style: const TextStyle(fontSize: 24)),
+                            title: Text('${c.name} (${c.symbol})',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                             subtitle: Text('Code: ${c.code}'),
                             trailing: isSelected
-                                ? const Icon(Icons.check_circle, color: Colors.green)
+                                ? const Icon(Icons.check_circle,
+                                    color: Colors.green)
                                 : null,
                             selected: isSelected,
                             onTap: () async {
-                              await ref.read(currencyNotifierProvider.notifier).setCurrency(c);
+                              await ref
+                                  .read(currencyNotifierProvider.notifier)
+                                  .setCurrency(c);
                               if (ctx.mounted) Navigator.pop(ctx);
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Currency updated to ${c.name} (${c.symbol})'),
+                                    content: Text(
+                                        'Currency updated to ${c.name} (${c.symbol})'),
                                     backgroundColor: Colors.green,
                                   ),
                                 );
@@ -1025,13 +1202,16 @@ class MoreScreen extends ConsumerWidget {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () async {
               final symbol = symbolCtrl.text.trim();
               final code = codeCtrl.text.trim();
               if (symbol.isEmpty) return;
-              await ref.read(currencyNotifierProvider.notifier).setCustomCurrency(code: code, symbol: symbol);
+              await ref
+                  .read(currencyNotifierProvider.notifier)
+                  .setCustomCurrency(code: code, symbol: symbol);
               if (ctx.mounted) Navigator.pop(ctx);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1050,56 +1230,27 @@ class MoreScreen extends ConsumerWidget {
   }
 
   void _showPrivacyPolicyDialog(BuildContext context) {
+    _showLegalText(context, 'Privacy Policy', LegalDocuments.privacyPolicy);
+  }
+
+  void _showTermsDialog(BuildContext context) {
+    _showLegalText(context, 'Terms of Service', LegalDocuments.termsOfService);
+  }
+
+  void _showLegalText(BuildContext context, String title, String text) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.privacy_tip_outlined, color: AppTheme.primaryColor),
-            SizedBox(width: 8),
-            Expanded(child: Text('Privacy Policy')),
+            const Icon(Icons.description_outlined,
+                color: AppTheme.primaryColor),
+            const SizedBox(width: 8),
+            Expanded(child: Text(title)),
           ],
         ),
-        content: const SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'My Expence Book is designed with local-first privacy:',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              SizedBox(height: 10),
-              Text(
-                '• Local-First Data: Your expenses, budgets, categories, family profiles, receipts, and voice notes are stored locally on your device.',
-              ),
-              SizedBox(height: 8),
-              Text(
-                '• Free Local Backups: Local ZIP export and restore run completely on your device and never leave your phone unless you choose to share the file.',
-              ),
-              SizedBox(height: 8),
-              Text(
-                '• Google Sign-In: Used solely to authenticate your account and isolate your private cloud backup by your unique user ID.',
-              ),
-              SizedBox(height: 8),
-              Text(
-                '• Optional Paid Cloud Backup: If you subscribe (\$0.99/month or \$5.99/year), your compressed ZIP backup is stored privately under your own account.',
-              ),
-              SizedBox(height: 8),
-              Text(
-                '• Ads & Google Play Billing: Optional ads are served via Google AdMob, and in-app purchases (Remove Ads, Buy a Coffee, Cloud Backup plans) are processed securely by Google Play.',
-              ),
-              SizedBox(height: 8),
-              Text(
-                '• Delete Account & Data: You can sign out or permanently delete your local and cloud backup data anytime via Delete Account in Settings.',
-              ),
-              SizedBox(height: 10),
-              Text(
-                'Questions? Contact: muhammadfaysal.khan7@gmail.com',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
+        content: SingleChildScrollView(
+          child: SelectableText(text),
         ),
         actions: [
           FilledButton(

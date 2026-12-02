@@ -1,6 +1,7 @@
 # Privacy Policy for Expense Book
 
-**Effective Date:** November 24, 2026  
+**Effective Date:** December 1, 2026
+**Policy Version:** 2026-12-01-v1
 **Application Name:** Expense Book  
 **App Name:** `My Expence Book`  
 **Package Name:** `com.myexpense.book`  
@@ -12,7 +13,12 @@
 ## 1. Overview
 **Expense Book** ("we", "our", or "us") is dedicated to protecting your privacy. This Privacy Policy explains how our application handles information, user data, cloud backups, on-device OCR/Voice entry, device permissions, and advertising when you use the Expense Book mobile application (`com.myexpense.book`).
 
-Expense Book is built on an **Offline-First Architecture**. Your financial records, receipts, categories, budgets, and personal profiles are stored locally on your device by default, with optional encrypted ZIP cloud backup for signed-in Cloud Backup subscribers.
+Expense Book is built on an **Offline-First Architecture**. Your records, receipts, categories, budgets, and personal profiles are stored locally on your device by default, with optional compressed ZIP cloud backup in Supabase Storage for signed-in Cloud Backup subscribers.
+
+### Nature of the Service
+Expense Book is a personal record-management tool. It records information that you enter, import, scan, speak, or approve. It does not debit or credit an account, transfer money, process a payment, verify that a real-world transaction occurred, or independently confirm the accuracy or completeness of a record.
+
+OCR, voice recognition, automatic categorization, recurring suggestions, imports, reports, and predictions may contain errors. You must review information before saving, approving, or relying on it. Predictions are estimates based only on available historical records and are not financial advice.
 
 ---
 
@@ -20,12 +26,14 @@ Expense Book is built on an **Offline-First Architecture**. Your financial recor
 
 ### A. Local Financial Data & On-Device OCR / Voice Processing
 * **What is stored:** Expense amounts, category classifications, transaction dates, merchant names, notes, receipt photos, family profile tags, and monthly budget limits.
-* **Default Storage Location:** Stored in an isolated local SQLite database and app sandbox on your device.
+* **Default Storage Location:** Stored in a local SQLite database inside the application's private device sandbox. The SQLite database is not separately encrypted by the app. Device security and optional app locking help restrict access.
 * **On-Device Receipt OCR & 10-Second Voice Input:** Receipt text recognition (Google ML Kit) and voice-to-expense speech recognition run directly on your device. Raw voice audio is not stored on external servers.
 
-### B. Optional Cloud ZIP Backup & Restore (Subscribers & Authorized Accounts)
-* **How it works:** If you sign in with Google and activate a Cloud Backup plan (`cloud_backup_monthly_v2` - 100 MB limit, or `cloud_backup_yearly` - 600 MB limit with 7-day free trial), you can back up your database and receipt images as a single compressed ZIP archive (`latest.zip`) to our secure private cloud storage bucket (`user-backups/<uid>/latest.zip`) and schedule automatic backups.
-* **Encryption & Access Control:** All cloud backup transmissions use HTTPS/TLS encryption in transit and private, authenticated row-level access controls at rest so only your authenticated Google account UID can upload, download, or delete your backup archive.
+### B. Optional Supabase Cloud ZIP Backup & Restore (Subscribers & Authorized Accounts)
+* **How it works:** If you sign in with Google and activate an eligible Cloud Backup plan, you can back up supported local database records and attachments as a compressed ZIP archive (`latest.zip`) in a private Supabase Storage bucket and schedule automatic backups.
+* **Cloud contents:** The ZIP contains JSON copies of supported database records and may contain receipt images and voice-note attachments encoded in the backup.
+* **Security:** Uploads and downloads use HTTPS/TLS, short-lived signed URLs, Firebase identity verification, and a private Supabase bucket scoped by the authenticated account UID.
+* **Important encryption disclosure:** The backup ZIP is compressed but is not currently encrypted by the app before upload. Do not treat ZIP compression as encryption.
 
 ### C. Google Authentication
 * **What is collected:** Google Account email address, display name, and unique user identifier (UID).
@@ -59,8 +67,10 @@ Expense Book is built on an **Offline-First Architecture**. Your financial recor
 ---
 
 ## 5. Security & Data Retention
-* **Encryption in Transit & Isolation:** All cloud backup uploads/downloads use HTTPS/TLS signed URLs valid for a single authenticated UID.
+* **Encryption in Transit & Isolation:** Cloud backup uploads/downloads use HTTPS/TLS and short-lived signed URLs scoped to the authenticated UID. The app does not currently apply client-side encryption to the ZIP itself.
 * **Device Lock Protection:** Optional Fingerprint / Face ID / PIN security lock can be enabled to prevent unauthorized access to your expense records.
+* **Service Limitations:** No device, network, or storage system is guaranteed to be failure-free. Users should maintain exports or backups appropriate to the importance of their records.
+* **Diagnostics and Disputes:** Limited diagnostic, audit, backup, and security metadata may be retained where reasonably necessary to investigate failures, prevent abuse, resolve disputes, or comply with law, subject to applicable retention and deletion requirements.
 
 ---
 

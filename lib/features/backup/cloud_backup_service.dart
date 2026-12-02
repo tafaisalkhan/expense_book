@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import 'package:flutter/services.dart';
 import 'package:myexpence/core/database/app_database.dart';
 import 'backup_snapshot.dart';
 import 'supabase_config.dart';
@@ -22,8 +23,11 @@ class CloudBackupMetadata {
 }
 
 class CloudBackupService {
-  static const monthlyProductId = 'cloud_backup_monthly_v2'; // $0.99 / month (100 MB)
-  static const yearlyProductId = 'cloud_backup_yearly';   // $5.99 / year (600 MB)
+  static const _integrityChannel =
+      MethodChannel('com.myexpense.book/play_integrity');
+  static const monthlyProductId =
+      'cloud_backup_monthly_v2'; // $0.99 / month (100 MB)
+  static const yearlyProductId = 'cloud_backup_yearly'; // $5.99 / year (600 MB)
   static const int monthlyMaxZipBytes = 100 * 1024 * 1024;
   static const int yearlyMaxZipBytes = 600 * 1024 * 1024;
   static const String vipOwnerEmail = 'muhammadfaysal.khan7@gmail.com';
@@ -63,7 +67,9 @@ class CloudBackupService {
 
   Future<String> _firebaseIdToken() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) throw StateError('Sign in with Google to use cloud backup.');
+    if (user == null) {
+      throw StateError('Sign in with Google to use cloud backup.');
+    }
     final token = await user.getIdToken();
     if (token == null || token.isEmpty) {
       throw StateError('Could not verify your Google session.');
@@ -79,17 +85,42 @@ class CloudBackupService {
 
   Future<Map<String, dynamic>> _callEdge(Map<String, dynamic> body) async {
     if (!SupabaseBackupConfig.isConfigured) {
-      throw StateError(
-          'Cloud backup service is temporarily unavailable.');
+      throw StateError('Cloud backup service is temporarily unavailable.');
     }
     final idToken = await _firebaseIdToken();
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 25);
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final requestTimestamp = DateTime.now().millisecondsSinceEpoch;
+    final requestBinding = '$uid|${body['action']}|$requestTimestamp';
+    final requestHash = base64Url
+        .encode(sha256.convert(utf8.encode(requestBinding)).bytes)
+        .replaceAll('=', '');
+    if (!SupabaseBackupConfig.isPlayIntegrityConfigured) {
+      throw StateError('Play Integrity is not configured for this build.');
+    }
+    final integrityToken = await _integrityChannel.invokeMethod<String>(
+      'requestToken',
+      <String, Object>{
+        'cloudProjectNumber':
+            int.parse(SupabaseBackupConfig.playCloudProjectNumber),
+        'requestHash': requestHash,
+      },
+    );
+    if (integrityToken == null || integrityToken.isEmpty) {
+      throw StateError('Google Play could not verify this app installation.');
+    }
+    final protectedBody = <String, dynamic>{
+      ...body,
+      'requestTimestamp': requestTimestamp,
+      'integrityToken': integrityToken,
+    };
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 25);
     try {
       final req = await client.postUrl(SupabaseBackupConfig.edgeFunctionUri);
       req.headers.set('Content-Type', 'application/json');
       req.headers.set('apikey', SupabaseBackupConfig.supabaseAnonKey);
       req.headers.set('Authorization', 'Bearer $idToken');
-      req.write(jsonEncode(body));
+      req.write(jsonEncode(protectedBody));
       final res = await req.close().timeout(const Duration(seconds: 40));
       final text = await utf8.decodeStream(res);
       if (res.statusCode == 403) throw const CloudSubscriptionRequired();
@@ -229,7 +260,8 @@ class CloudBackupService {
   }
 
   Future<void> _uploadBytes(String signedUrl, List<int> bytes) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 30);
     try {
       final req = await client.putUrl(Uri.parse(signedUrl));
       req.headers.set('Content-Type', 'application/zip');
@@ -254,7 +286,8 @@ class CloudBackupService {
     return exclusive(() async {
       final urlRes = await _callEdge({'action': 'download_url'});
       final signedUrl = urlRes['signedUrl'] as String;
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 30);
       final List<int> bytes;
       try {
         final req = await client.getUrl(Uri.parse(signedUrl));
@@ -321,8 +354,8 @@ class CloudBackupService {
       if (remoteMeta != null && remoteMeta.sizeBytes > 0) {
         final msg = await restore();
         await prefs.setBool('vip_auto_restored_once_$uid', true);
-        await prefs.setInt(
-            'vip_last_hourly_sync_ms_$uid', DateTime.now().millisecondsSinceEpoch);
+        await prefs.setInt('vip_last_hourly_sync_ms_$uid',
+            DateTime.now().millisecondsSinceEpoch);
         return 'Auto-restored from Supabase: $msg';
       }
     }

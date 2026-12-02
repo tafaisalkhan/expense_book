@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reports_componentName">reports_component</string>
+    <string name="receipt_ocr_componentName">receipt_ocr_component</string>
+</resources>

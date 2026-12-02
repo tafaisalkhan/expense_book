@@ -111,11 +111,10 @@ List<ExpenseDetailField> expenseDetailFields(
         ExpenseDetailField('period', 'Billing month'),
         ExpenseDetailField('reference', 'Account or bill number'),
         ExpenseDetailField('dueDate', 'Due date'),
-        if (const {'sub_util_elec', 'sub_util_gas', 'sub_util_water'}
-            .contains(sub)) ...const [
-          ExpenseDetailField('previousReading', 'Previous meter reading',
+        if (const {'sub_util_elec', 'sub_util_gas'}.contains(sub)) ...const [
+          ExpenseDetailField('previousReading', 'Start meter reading',
               isNumber: true),
-          ExpenseDetailField('currentReading', 'Current meter reading',
+          ExpenseDetailField('currentReading', 'End meter reading',
               isNumber: true),
         ],
       ];

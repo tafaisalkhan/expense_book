@@ -39,10 +39,17 @@ class RecurringExpenseService {
   }
 
   Future<void> disableSchedule(String scheduleId) async {
+    await setScheduleActive(scheduleId, false);
+  }
+
+  Future<void> setScheduleActive(String scheduleId, bool isActive) async {
     final db = await appDatabase.database;
     await db.update(
       'recurring_expenses',
-      {'isActive': 0, 'updatedAt': DateTime.now().toIso8601String()},
+      {
+        'isActive': isActive ? 1 : 0,
+        'updatedAt': DateTime.now().toIso8601String(),
+      },
       where: 'uuid = ?',
       whereArgs: [scheduleId],
     );
