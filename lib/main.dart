@@ -17,7 +17,6 @@ import 'package:myexpence/core/config/production_config_guard.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  ProductionConfigGuard.validate();
 
   // Lock orientation strictly to portrait mode
   await SystemChrome.setPreferredOrientations([
@@ -39,13 +38,14 @@ void main() async {
   };
 
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp().timeout(const Duration(seconds: 4));
   } catch (e, stack) {
     AppErrorLogger.logError('FirebaseInitError', e, stack);
   }
 
   try {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance()
+        .timeout(const Duration(seconds: 2));
     final savedSymbol = prefs.getString('app_currency_symbol');
     if (savedSymbol != null && savedSymbol.trim().isNotEmpty) {
       CurrencyFormatters.defaultCurrency = savedSymbol.trim();
