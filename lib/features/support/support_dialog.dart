@@ -31,6 +31,7 @@ class _SupportDialogState extends ConsumerState<SupportDialog> {
     });
     try {
       if (widget.action == SupportAction.rate) {
+        await SupportPersistence.markAppRated();
         await actions.rate();
       } else {
         await actions.share();

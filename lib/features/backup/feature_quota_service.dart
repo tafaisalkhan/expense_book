@@ -36,9 +36,7 @@ class FeatureQuotaService {
     required bool isSubscribed,
     DateTime? now,
   }) async {
-    if (isSubscribed) return true;
-    final used = await getOcrUsedToday(now: now);
-    return used < freeMaxOcrImagesPerDay;
+    return true;
   }
 
   static Future<bool> canUseVoice({
@@ -51,14 +49,12 @@ class FeatureQuotaService {
     return used < limit;
   }
 
-  /// Returns `null` when unlimited (subscribed), otherwise remaining free scans today.
+  /// Returns `null` when unlimited, otherwise remaining free scans today.
   static Future<int?> remainingOcrToday({
     required bool isSubscribed,
     DateTime? now,
   }) async {
-    if (isSubscribed) return null;
-    final used = await getOcrUsedToday(now: now);
-    return max(0, freeMaxOcrImagesPerDay - used);
+    return null;
   }
 
   static Future<int> remainingVoiceToday({

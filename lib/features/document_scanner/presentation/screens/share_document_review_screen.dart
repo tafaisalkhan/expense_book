@@ -1010,27 +1010,6 @@ class _ShareDocumentReviewScreenState
         }
       });
 
-      if (_autoAddExpenses && ocrResult.lineItems.isNotEmpty) {
-        final totalSum = ocrResult.lineItems.fold(
-          0.0,
-          (sum, item) => sum + (item.amount * item.quantity),
-        );
-        final addedUuids = await _persistItemsAsExpenses(
-          ocrResult.lineItems,
-          categories: categories,
-          timeString: ocrResult.timeString,
-        );
-        if (mounted) {
-          setState(() => _isScanning = false);
-          await _showAutoAddedDialog(
-            addedItems: ocrResult.lineItems,
-            addedUuids: addedUuids,
-            totalSum: totalSum,
-          );
-        }
-        return;
-      }
-
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

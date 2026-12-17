@@ -6,8 +6,36 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum SupportAction { rate, share, coffee }
+
+class SupportPersistence {
+  static const _prefAppRated = 'support_app_rated';
+  static const _prefCoffeePurchased = 'support_coffee_purchased';
+  static bool appRated = false;
+  static bool coffeePurchased = false;
+
+  static Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    appRated = prefs.getBool(_prefAppRated) ?? false;
+    coffeePurchased = prefs.getBool(_prefCoffeePurchased) ?? false;
+  }
+
+  static Future<void> markAppRated() async {
+    if (appRated) return;
+    appRated = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefAppRated, true);
+  }
+
+  static Future<void> markCoffeePurchased() async {
+    if (coffeePurchased) return;
+    coffeePurchased = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefCoffeePurchased, true);
+  }
+}
 
 /// Kept in the app's ProviderScope, so route changes cannot reset the limit.
 class SupportPromptSession {
@@ -30,8 +58,14 @@ class SupportPromptSession {
   bool get eligible => _path == '/dashboard' && _leftHome && !_shown;
   SupportAction? claim() {
     if (!eligible) return null;
+    final available = <SupportAction>[
+      if (!SupportPersistence.appRated) SupportAction.rate,
+      SupportAction.share,
+      if (!SupportPersistence.coffeePurchased) SupportAction.coffee,
+    ];
+    if (available.isEmpty) return null;
     _shown = true;
-    return SupportAction.values[random.nextInt(SupportAction.values.length)];
+    return available[random.nextInt(available.length)];
   }
 }
 
@@ -96,6 +130,7 @@ class SupportActions extends StateNotifier<CoffeeState> {
   Future<void> initialize() async {
     if (_started || !mounted) return;
     _started = true;
+    await SupportPersistence.load();
     if (preview) {
       state =
           const CoffeeState(status: CoffeeStatus.unavailable, preview: true);
@@ -171,6 +206,10 @@ class SupportActions extends StateNotifier<CoffeeState> {
             (purchase.status == PurchaseStatus.purchased ||
                 purchase.status == PurchaseStatus.restored)) {
           await _billing.completePurchase(purchase);
+        }
+        if (purchase.status == PurchaseStatus.purchased ||
+            purchase.status == PurchaseStatus.restored) {
+          await SupportPersistence.markCoffeePurchased();
         }
         if (!mounted) return;
         final status = switch (purchase.status) {

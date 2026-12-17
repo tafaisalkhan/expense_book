@@ -14,6 +14,7 @@ class AdState {
   final bool isShowingInterstitial;
   final bool isAdsRemoved;
   final bool hasActiveSubscription;
+  final bool streakAdFreeActive;
   final bool noFillThisLaunch;
   final bool rewardedReady;
   final bool sdkReady;
@@ -25,6 +26,7 @@ class AdState {
     this.isShowingInterstitial = false,
     this.isAdsRemoved = false,
     this.hasActiveSubscription = false,
+    this.streakAdFreeActive = false,
     this.noFillThisLaunch = false,
     this.rewardedReady = false,
     this.sdkReady = false,
@@ -32,13 +34,15 @@ class AdState {
     this.removeAdsPrice,
   });
 
-  bool get adsSuppressed => isAdsRemoved || hasActiveSubscription;
+  bool get adsSuppressed =>
+      isAdsRemoved || hasActiveSubscription || streakAdFreeActive;
 
   AdState copyWith({
     int? navCount,
     bool? isShowingInterstitial,
     bool? isAdsRemoved,
     bool? hasActiveSubscription,
+    bool? streakAdFreeActive,
     bool? noFillThisLaunch,
     bool? rewardedReady,
     bool? sdkReady,
@@ -52,6 +56,7 @@ class AdState {
       isAdsRemoved: isAdsRemoved ?? this.isAdsRemoved,
       hasActiveSubscription:
           hasActiveSubscription ?? this.hasActiveSubscription,
+      streakAdFreeActive: streakAdFreeActive ?? this.streakAdFreeActive,
       noFillThisLaunch: noFillThisLaunch ?? this.noFillThisLaunch,
       rewardedReady: rewardedReady ?? this.rewardedReady,
       sdkReady: sdkReady ?? this.sdkReady,
@@ -170,11 +175,42 @@ class AdNotifier extends StateNotifier<AdState> {
     }
   }
 
+  Future<void> _recordFourDayStreak() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      String key(DateTime dt) =>
+          '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+      final today = key(now);
+      final lastOpen = prefs.getString('open_streak_last_date') ?? '';
+      var streak = prefs.getInt('open_streak_days') ?? 0;
+      var adFreeUntil = prefs.getInt('streak_ad_free_until_unix') ?? 0;
+      final nowUnix = now.millisecondsSinceEpoch ~/ 1000;
+
+      if (lastOpen != today) {
+        final yesterday = key(now.subtract(const Duration(days: 1)));
+        streak = (lastOpen == yesterday) ? streak + 1 : 1;
+        if (streak >= 4) {
+          streak = 0;
+          adFreeUntil =
+              (adFreeUntil > nowUnix ? adFreeUntil : nowUnix) + 86400;
+          await prefs.setInt('streak_ad_free_until_unix', adFreeUntil);
+        }
+        await prefs.setString('open_streak_last_date', today);
+        await prefs.setInt('open_streak_days', streak);
+      }
+      if (mounted) {
+        state = state.copyWith(streakAdFreeActive: adFreeUntil > nowUnix);
+      }
+    } catch (_) {}
+  }
+
   /// Starts only after the first frame. Billing and ads never delay runApp.
   Future<void> start() async {
     if (_started || !mounted) return;
     _started = true;
     await _loadAdState();
+    await _recordFourDayStreak();
     if (!mounted || !mobile) return;
     if (enablePurchases) {
       _initInAppPurchase();
