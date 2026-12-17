@@ -81,9 +81,17 @@ class _PendingRecurringExpensesScreenState
     setState(() => _busy.add(expense.uuid));
     try {
       final notifier = ref.read(expenseNotifierProvider.notifier);
-      approve
-          ? await notifier.approveExpense(expense.uuid)
-          : await notifier.rejectExpense(expense.uuid);
+      if (approve) {
+        await notifier.approveExpense(expense.uuid);
+      } else {
+        await notifier.rejectExpense(expense.uuid);
+        final scheduleId = _scheduleId(expense);
+        if (scheduleId != null && (_repeat[expense.uuid] ?? true)) {
+          await ref
+              .read(recurringExpenseServiceProvider)
+              .scheduleNextDayRetry(scheduleId);
+        }
+      }
     } finally {
       if (mounted) setState(() => _busy.remove(expense.uuid));
     }
@@ -136,7 +144,7 @@ class _PendingRecurringExpensesScreenState
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'Skip this time removes only today’s expense. It will appear again on the next due date unless Repeat again is turned off.',
+                    'Skip this time removes only today’s expense. It will appear again tomorrow unless Repeat again is turned off.',
                     style: TextStyle(
                         height: 1.35,
                         color: Theme.of(context).colorScheme.onSurfaceVariant),

@@ -55,8 +55,28 @@ class RecurringExpenseService {
     );
   }
 
-  /// Creates all due occurrences as pending. The deterministic occurrence ID
-  /// and unique database index make this safe to call on every app resume.
+  /// When a user skips/rejects a recurring expense, reschedule its nextDueDate
+  /// to tomorrow so it appears again the next day instead of waiting for the
+  /// full recurrence interval (unless the schedule is disabled).
+  Future<void> scheduleNextDayRetry(String scheduleId) async {
+    final db = await appDatabase.database;
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    await db.update(
+      'recurring_expenses',
+      {
+        'nextDueDate': _isoDate(tomorrow),
+        'updatedAt': now.toIso8601String(),
+      },
+      where: 'uuid = ? AND isActive = 1',
+      whereArgs: [scheduleId],
+    );
+  }
+
+  /// Ensures at most one PENDING occurrence exists per active recurring schedule.
+  /// If the user has not approved/skipped the previous pending occurrence, the
+  /// same single pending expense stays shown (no duplicates stacked across days)
+  /// until the user approves, skips, or disables the recurring schedule.
   Future<int> generateDueExpenses({DateTime? through}) async {
     final db = await appDatabase.database;
     final end = DateTime(
@@ -69,25 +89,53 @@ class RecurringExpenseService {
     for (final row in rows) {
       final schedule = RecurringExpense.fromMap(row);
       var due = DateTime.parse(schedule.nextDueDate);
+      DateTime? latestDue;
       while (!due.isAfter(end)) {
+        latestDue = due;
+        due = _nextDate(due, schedule);
+      }
+
+      if (latestDue == null) continue;
+
+      final latestIso = _isoDate(latestDue);
+      final existingPending = await db.query(
+        'expenses',
+        columns: ['id', 'uuid'],
+        where:
+            "recurringOccurrenceId LIKE ? AND status = 'PENDING' AND isDeleted = 0",
+        whereArgs: ['${schedule.uuid}:%'],
+        limit: 1,
+      );
+
+      if (existingPending.isNotEmpty) {
+        // Keep the single existing pending expense (no duplicate) and refresh its date.
+        await db.update(
+          'expenses',
+          {
+            'expenseDate': latestIso,
+            'updatedAt': DateTime.now().toIso8601String(),
+          },
+          where: 'id = ?',
+          whereArgs: [existingPending.first['id']],
+        );
+      } else {
         final templateMap =
             Map<String, dynamic>.from(jsonDecode(schedule.templateJson) as Map);
         templateMap.remove('id');
         templateMap['uuid'] = const Uuid().v4();
-        templateMap['expenseDate'] = _isoDate(due);
+        templateMap['expenseDate'] = latestIso;
         templateMap['createdAt'] = DateTime.now().toIso8601String();
         templateMap['updatedAt'] = DateTime.now().toIso8601String();
         templateMap['status'] = 'PENDING';
         templateMap['isDeleted'] = 0;
-        templateMap['recurringOccurrenceId'] =
-            '${schedule.uuid}:${_isoDate(due)}';
+        templateMap['recurringOccurrenceId'] = '${schedule.uuid}:$latestIso';
         try {
           final insertedId = await db.insert('expenses', templateMap,
               conflictAlgorithm: ConflictAlgorithm.ignore);
           if (insertedId != 0) created++;
         } catch (_) {}
-        due = _nextDate(due, schedule);
       }
+
       await db.update(
         'recurring_expenses',
         {
