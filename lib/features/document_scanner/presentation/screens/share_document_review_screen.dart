@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:myexpence/core/providers/core_providers.dart';
 import 'package:myexpence/core/theme/app_theme.dart';
 import 'package:myexpence/core/utils/currency_formatters.dart';
 import 'package:myexpence/core/utils/date_formatters.dart';
+import 'package:myexpence/features/ads/presentation/providers/ad_providers.dart';
 import 'package:myexpence/features/backup/feature_quota_service.dart';
 import 'package:myexpence/features/backup/monthly_backup_billing.dart';
 import 'package:myexpence/features/categories/domain/models/category.dart';
@@ -945,6 +947,19 @@ class _ShareDocumentReviewScreenState
       if (mounted) await _showOcrQuotaLimitDialog();
       return;
     }
+
+    if (!mounted) return;
+    ref.read(adNotifierProvider.notifier).runWithRewardedAd(
+      context,
+      featureName: 'OCR Receipt Scan',
+      onRewardGranted: () {
+        if (mounted) unawaited(_executeOcrScan());
+      },
+    );
+  }
+
+  Future<void> _executeOcrScan() async {
+    if (_isScanning || !mounted) return;
 
     setState(() {
       _isScanning = true;
