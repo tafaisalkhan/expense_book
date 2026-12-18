@@ -153,6 +153,16 @@ class AdNotifier extends StateNotifier<AdState> {
       !state.adsSuppressed &&
       !state.noFillThisLaunch;
 
+  /// Rewarded ads are skipped only for paying users (Remove Ads / Cloud
+  /// Backup subscription). The 4-day streak hides banner + interstitial only.
+  bool get rewardedAllowed =>
+      mounted &&
+      mobile &&
+      state.sdkReady &&
+      !state.isAdsRemoved &&
+      !state.hasActiveSubscription &&
+      !state.noFillThisLaunch;
+
   /// Suppresses or restores ads dynamically when the Cloud Backup subscription changes.
   void setSubscriptionActive(bool active) {
     if (!mounted || state.hasActiveSubscription == active) return;
@@ -168,7 +178,7 @@ class AdNotifier extends StateNotifier<AdState> {
       state = state.copyWith(hasActiveSubscription: true, rewardedReady: false);
     } else {
       state = state.copyWith(hasActiveSubscription: false);
-      if (adsAllowed) {
+      if (rewardedAllowed) {
         _preloadRewardedAd();
         _preloadInterstitialAd();
       }
@@ -217,7 +227,13 @@ class AdNotifier extends StateNotifier<AdState> {
       unawaited(restorePurchases());
       unawaited(_loadRemoveAdsPrice());
     }
-    if (state.adsSuppressed || state.noFillThisLaunch) return;
+    // 4-day streak hides banner + interstitial only; SDK still starts so
+    // rewarded ads keep gating OCR / Download / Restore for free users.
+    if (state.isAdsRemoved ||
+        state.hasActiveSubscription ||
+        state.noFillThisLaunch) {
+      return;
+    }
     if (releaseBuild &&
         [interstitialAdUnitId, rewardedAdUnitId, bannerAdUnitId]
             .any((id) => !validReleaseId(id))) {
@@ -243,7 +259,12 @@ class AdNotifier extends StateNotifier<AdState> {
       await (initializeAds?.call() ??
               MobileAds.instance.initialize().then((_) {}))
           .timeout(const Duration(seconds: 10));
-      if (!mounted || state.noFillThisLaunch || state.adsSuppressed) return;
+      if (!mounted ||
+          state.noFillThisLaunch ||
+          state.isAdsRemoved ||
+          state.hasActiveSubscription) {
+        return;
+      }
       state = state.copyWith(sdkReady: true);
       _preloadRewardedAd();
       _preloadInterstitialAd();
@@ -480,7 +501,7 @@ class AdNotifier extends StateNotifier<AdState> {
   }
 
   void _preloadRewardedAd() {
-    if (!adsAllowed || _isLoadingRewarded || _rewardedAd != null) return;
+    if (!rewardedAllowed || _isLoadingRewarded || _rewardedAd != null) return;
     _isLoadingRewarded = true;
     _rewardedLoadTimeout = Timer(const Duration(seconds: 15), markUnavailable);
     final callbacks = RewardedAdLoadCallback(
@@ -597,7 +618,10 @@ class AdNotifier extends StateNotifier<AdState> {
   }) {
     if (!context.mounted || !mounted) return;
     if (state.isShowingRewarded || state.isShowingInterstitial) return;
-    if (state.adsSuppressed || state.noFillThisLaunch || !mobile) {
+    if (state.isAdsRemoved ||
+        state.hasActiveSubscription ||
+        state.noFillThisLaunch ||
+        !mobile) {
       onRewardGranted();
       return;
     }

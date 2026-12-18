@@ -1136,7 +1136,7 @@ class _ShareDocumentReviewScreenState
                           child: Text(
                             isSubscribed
                                 ? 'Subscribed: Unlimited OCR'
-                                : 'Free: $_remainingOcrToday/1 scan left today',
+                                : 'Unlimited OCR · Watch ad per scan',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
