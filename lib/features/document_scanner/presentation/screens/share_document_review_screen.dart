@@ -19,6 +19,7 @@ import 'package:myexpence/features/document_scanner/presentation/widgets/voice_e
 import 'package:myexpence/features/expenses/domain/models/expense.dart';
 import 'package:myexpence/features/expenses/domain/models/expense_classification.dart';
 import 'package:myexpence/features/expenses/presentation/providers/expense_providers.dart';
+import 'package:myexpence/features/expenses/presentation/screens/add_expense_screen.dart';
 import 'package:myexpence/features/people/domain/models/person.dart';
 import 'package:myexpence/features/people/presentation/providers/people_providers.dart';
 import 'package:myexpence/features/receipts/domain/models/receipt.dart';
@@ -361,264 +362,75 @@ class _ShareDocumentReviewScreenState
 
   Future<void> _showEditItemDialog(int index) async {
     final item = _extractedItems[index];
-    final nameCtrl = TextEditingController(text: item.name);
-    final amtCtrl = TextEditingController(text: item.amount.toStringAsFixed(2));
-    final qtyCtrl = TextEditingController(text: item.quantity.toString());
-
     final categories = ref.read(categoriesListProvider).valueOrNull ?? [];
-    Category? chosenCat;
-    if (categories.isNotEmpty) {
-      if (item.categoryId != null &&
-          categories.any((c) => c.id == item.categoryId)) {
-        chosenCat = categories.firstWhere((c) => c.id == item.categoryId);
-      } else {
-        chosenCat = _selectedCategory ?? categories.first;
+    final resolvedCategoryId = item.categoryId ??
+        _selectedCategory?.id ??
+        (categories.isNotEmpty ? categories.first.id : 'cat_other');
+    final nowIso = DateTime.now().toIso8601String();
+    final draftExpense = Expense(
+      uuid: const Uuid().v4(),
+      amount: item.amount,
+      currency: CurrencyFormatters.defaultCurrency,
+      categoryId: resolvedCategoryId,
+      subcategoryId: item.subcategoryId ?? _selectedSubcategory?.id,
+      personId: item.personId ?? _selectedPerson?.uuid,
+      classification: item.classification,
+      expenseDate: DateFormatters.formatDateIso(_selectedDate),
+      expenseTime: _selectedTime,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      merchant: _merchantController.text.trim().isNotEmpty
+          ? _merchantController.text.trim()
+          : null,
+      description: item.name,
+      paymentMethod: _paymentMethod,
+      notes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
+      details: {'quantity': item.quantity},
+    );
+
+    final updated = await Navigator.of(context).push<Expense>(
+      MaterialPageRoute(
+        builder: (_) => AddExpenseScreen(
+          expenseToEdit: draftExpense,
+          returnDraftOnly: true,
+        ),
+      ),
+    );
+    if (updated == null || !mounted) return;
+
+    Category? matchedCat;
+    for (final c in categories) {
+      if (c.id == updated.categoryId) {
+        matchedCat = c;
+        break;
       }
     }
-
-    Subcategory? chosenSub;
-    if (chosenCat != null && item.subcategoryId != null) {
-      for (final s in chosenCat.subcategories) {
-        if (s.id == item.subcategoryId) {
-          chosenSub = s;
+    Subcategory? matchedSub;
+    if (matchedCat != null && updated.subcategoryId != null) {
+      for (final s in matchedCat.subcategories) {
+        if (s.id == updated.subcategoryId) {
+          matchedSub = s;
           break;
         }
       }
     }
 
-    ExpenseClassification chosenClass = item.classification;
-    final people = ref.read(peopleListProvider).valueOrNull ?? [];
-    Person? chosenPerson;
-    if (item.personId != null && people.any((p) => p.uuid == item.personId)) {
-      chosenPerson = people.firstWhere((p) => p.uuid == item.personId);
-    } else {
-      chosenPerson = _selectedPerson;
-    }
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final subs = chosenCat?.subcategories ?? const <Subcategory>[];
-            return AlertDialog(
-              title: const Row(
-                children: [
-                  Icon(Icons.edit_note, color: AppTheme.primaryColor),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Edit Item Details',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Item Name',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: amtCtrl,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            decoration: InputDecoration(
-                              labelText:
-                                  'Price (${CurrencyFormatters.defaultCurrency})',
-                              border: const OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: qtyCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Quantity',
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Expense Classification:',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      children: ExpenseClassification.values.map((cls) {
-                        final isSelected = chosenClass == cls;
-                        return ChoiceChip(
-                          label: Text(
-                            cls == ExpenseClassification.urgent
-                                ? 'Urgent'
-                                : cls == ExpenseClassification.required
-                                    ? 'Required'
-                                    : cls == ExpenseClassification.optional
-                                        ? 'Optional'
-                                        : 'Lost',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: isSelected ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                          selected: isSelected,
-                          selectedColor: cls == ExpenseClassification.urgent
-                              ? Colors.deepOrange.shade700
-                              : cls == ExpenseClassification.required
-                                  ? Colors.red.shade700
-                                  : cls == ExpenseClassification.optional
-                                      ? Colors.amber.shade800
-                                      : Colors.purple.shade700,
-                          onSelected: (val) {
-                            if (val) setDialogState(() => chosenClass = cls);
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 14),
-                    if (categories.isNotEmpty) ...[
-                      DropdownButtonFormField<Category>(
-                        key: ValueKey('dlg_cat_${chosenCat?.id}'),
-                        initialValue: chosenCat,
-                        decoration: const InputDecoration(
-                          labelText: 'Category for this item',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: categories
-                            .map((c) =>
-                                DropdownMenuItem(value: c, child: Text(c.name)))
-                            .toList(),
-                        onChanged: (cat) {
-                          setDialogState(() {
-                            chosenCat = cat;
-                            chosenSub = null;
-                            if (cat != null) {
-                              chosenClass = cat.defaultClassification;
-                            }
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    if (subs.isNotEmpty) ...[
-                      DropdownButtonFormField<Subcategory?>(
-                        key: ValueKey('dlg_sub_${chosenCat?.id}_${chosenSub?.id}'),
-                        initialValue: chosenSub,
-                        decoration: const InputDecoration(
-                          labelText: 'Subcategory',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: [
-                          const DropdownMenuItem<Subcategory?>(
-                            value: null,
-                            child: Text('General'),
-                          ),
-                          ...subs.map((s) => DropdownMenuItem<Subcategory?>(
-                                value: s,
-                                child: Text(s.name),
-                              )),
-                        ],
-                        onChanged: (sub) {
-                          setDialogState(() {
-                            chosenSub = sub;
-                            if (sub != null) {
-                              chosenClass = sub.defaultClassification;
-                            }
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    DropdownButtonFormField<Person?>(
-                      key: ValueKey('dlg_person_${chosenPerson?.uuid}'),
-                      initialValue: chosenPerson,
-                      decoration: const InputDecoration(
-                        labelText: 'Person / Family Member',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: [
-                        const DropdownMenuItem<Person?>(
-                          value: null,
-                          child: Text('General Household'),
-                        ),
-                        ...people.map(
-                          (p) => DropdownMenuItem<Person?>(
-                            value: p,
-                            child: Text(p.name),
-                          ),
-                        ),
-                      ],
-                      onChanged: (p) {
-                        setDialogState(() => chosenPerson = p);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: () {
-                    final newName = nameCtrl.text.trim();
-                    final newAmt = double.tryParse(amtCtrl.text) ?? item.amount;
-                    final newQty =
-                        double.tryParse(qtyCtrl.text) ?? item.quantity;
-                    if (newName.isNotEmpty) {
-                      setState(() {
-                        _extractedItems[index] = item.copyWith(
-                          name: newName,
-                          amount: newAmt,
-                          quantity: newQty,
-                          categoryId: chosenCat?.id,
-                          categoryName: chosenCat?.name,
-                          subcategoryId: chosenSub?.id,
-                          subcategoryName: chosenSub?.name,
-                          classification: chosenClass,
-                          personId: chosenPerson?.uuid,
-                        );
-                      });
-                    }
-                    Navigator.pop(ctx);
-                  },
-                  icon: const Icon(Icons.check, size: 16),
-                  label: const Text('Save Changes'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+    setState(() {
+      _extractedItems[index] = item.copyWith(
+        name: (updated.description?.trim().isNotEmpty ?? false)
+            ? updated.description!.trim()
+            : item.name,
+        amount: updated.amount,
+        categoryId: updated.categoryId,
+        categoryName: matchedCat?.name,
+        subcategoryId: updated.subcategoryId,
+        subcategoryName: matchedSub?.name,
+        classification: updated.classification,
+        personId: updated.personId,
+      );
+    });
   }
 
   Future<List<String>> _persistItemsAsExpenses(

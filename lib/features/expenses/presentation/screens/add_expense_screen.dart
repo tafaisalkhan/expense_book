@@ -30,8 +30,13 @@ import 'package:myexpence/features/settings/presentation/providers/settings_prov
 
 class AddExpenseScreen extends ConsumerStatefulWidget {
   final Expense? expenseToEdit;
+  final bool returnDraftOnly;
 
-  const AddExpenseScreen({super.key, this.expenseToEdit});
+  const AddExpenseScreen({
+    super.key,
+    this.expenseToEdit,
+    this.returnDraftOnly = false,
+  });
 
   @override
   ConsumerState<AddExpenseScreen> createState() => _AddExpenseScreenState();
@@ -516,6 +521,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       voiceNoteBase64: _voiceNoteBase64,
       voiceDurationSeconds: _voiceDurationSeconds,
     );
+
+    if (widget.returnDraftOnly) {
+      if (mounted) {
+        Navigator.of(context).pop(expense);
+      }
+      return;
+    }
 
     if (isEdit) {
       await ref.read(expenseNotifierProvider.notifier).updateExpense(expense);
