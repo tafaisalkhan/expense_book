@@ -55,6 +55,44 @@ class RecurringExpenseService {
     );
   }
 
+  /// Updates the amount of a pending recurring expense AND updates the
+  /// recurring schedule's templateJson so future months use the new rate,
+  /// without touching any previously approved/saved expenses.
+  Future<void> updatePendingAmountAndTemplate({
+    required String expenseUuid,
+    String? scheduleId,
+    required double newAmount,
+  }) async {
+    final db = await appDatabase.database;
+    final now = DateTime.now().toIso8601String();
+    await db.update(
+      'expenses',
+      {'amount': newAmount, 'updatedAt': now},
+      where: 'uuid = ?',
+      whereArgs: [expenseUuid],
+    );
+    if (scheduleId != null && scheduleId.isNotEmpty) {
+      final rows = await db.query(
+        'recurring_expenses',
+        columns: ['templateJson'],
+        where: 'uuid = ?',
+        whereArgs: [scheduleId],
+        limit: 1,
+      );
+      if (rows.isNotEmpty) {
+        final map = Map<String, dynamic>.from(
+            jsonDecode(rows.first['templateJson'] as String) as Map);
+        map['amount'] = newAmount;
+        await db.update(
+          'recurring_expenses',
+          {'templateJson': jsonEncode(map), 'updatedAt': now},
+          where: 'uuid = ?',
+          whereArgs: [scheduleId],
+        );
+      }
+    }
+  }
+
   /// When a user skips/rejects a recurring expense, reschedule its nextDueDate
   /// to tomorrow so it appears again the next day instead of waiting for the
   /// full recurrence interval (unless the schedule is disabled).

@@ -97,6 +97,46 @@ class _PendingRecurringExpensesScreenState
     }
   }
 
+  Future<void> _editAmount(Expense expense) async {
+    final ctrl =
+        TextEditingController(text: expense.amount.toStringAsFixed(2));
+    final newAmt = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Update Rate / Amount'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: 'New Amount (${CurrencyFormatters.defaultCurrency})',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final val = double.tryParse(ctrl.text.trim());
+              Navigator.pop(ctx, (val != null && val > 0) ? val : null);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (newAmt == null || !mounted) return;
+    await ref.read(recurringExpenseServiceProvider).updatePendingAmountAndTemplate(
+          expenseUuid: expense.uuid,
+          scheduleId: _scheduleId(expense),
+          newAmount: newAmt,
+        );
+    ref.invalidate(pendingRecurringExpensesProvider);
+  }
+
   Future<void> _approveAll(List<Expense> expenses) async {
     for (final expense in expenses) {
       await _review(expense, true);
@@ -203,8 +243,17 @@ class _PendingRecurringExpensesScreenState
                 unitPrice == null
                     ? quantity
                     : '$quantity × ${CurrencyFormatters.format(unitPrice)}'),
-          _InfoRow('Total', CurrencyFormatters.format(expense.amount),
-              bold: true),
+          Row(children: [
+            Expanded(
+              child: _InfoRow('Total', CurrencyFormatters.format(expense.amount),
+                  bold: true),
+            ),
+            IconButton(
+              tooltip: 'Edit rate / amount',
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              onPressed: busy ? null : () => _editAmount(expense),
+            ),
+          ]),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text('Repeat again'),
