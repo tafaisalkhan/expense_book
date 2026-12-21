@@ -194,23 +194,20 @@ class AdNotifier extends StateNotifier<AdState> {
       final today = key(now);
       final lastOpen = prefs.getString('open_streak_last_date') ?? '';
       var streak = prefs.getInt('open_streak_days') ?? 0;
-      var adFreeUntil = prefs.getInt('streak_ad_free_until_unix') ?? 0;
-      final nowUnix = now.millisecondsSinceEpoch ~/ 1000;
+      var sessionStreakAdFree = false;
 
       if (lastOpen != today) {
         final yesterday = key(now.subtract(const Duration(days: 1)));
         streak = (lastOpen == yesterday) ? streak + 1 : 1;
         if (streak >= 4) {
           streak = 0;
-          adFreeUntil =
-              (adFreeUntil > nowUnix ? adFreeUntil : nowUnix) + 86400;
-          await prefs.setInt('streak_ad_free_until_unix', adFreeUntil);
+          sessionStreakAdFree = true;
         }
         await prefs.setString('open_streak_last_date', today);
         await prefs.setInt('open_streak_days', streak);
       }
       if (mounted) {
-        state = state.copyWith(streakAdFreeActive: adFreeUntil > nowUnix);
+        state = state.copyWith(streakAdFreeActive: sessionStreakAdFree);
       }
     } catch (_) {}
   }
