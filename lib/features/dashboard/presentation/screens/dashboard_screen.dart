@@ -17,6 +17,7 @@ import 'package:myexpence/features/auth/presentation/providers/auth_providers.da
 import 'package:myexpence/features/categories/domain/models/category.dart';
 import 'package:myexpence/features/categories/presentation/providers/category_providers.dart';
 import 'package:myexpence/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:myexpence/features/dashboard/presentation/widgets/dashboard_analytics_charts_section.dart';
 import 'package:myexpence/features/expenses/domain/models/expense.dart';
 import 'package:myexpence/features/expenses/domain/models/expense_classification.dart';
 import 'package:myexpence/features/expenses/presentation/providers/expense_providers.dart';
@@ -137,6 +138,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                   // 2. Summary KPI Cards Grid
                   _buildKPIOverviewGrid(context, data),
+                  const SizedBox(height: 20),
+
+                  // 2b. Interactive Scrollable Graphs & Comparisons (Rewarded Ad Gate)
+                  const DashboardAnalyticsChartsSection(),
                   const SizedBox(height: 20),
 
                   // 3. Chart 1: Spending Trend Line / Area Chart

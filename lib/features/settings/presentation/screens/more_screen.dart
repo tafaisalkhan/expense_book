@@ -13,6 +13,7 @@ import 'package:myexpence/features/subscription/domain/services/local_data_backu
 import 'package:myexpence/features/support/support_actions.dart';
 import 'package:myexpence/features/support/support_dialog.dart';
 import 'package:myexpence/features/backup/cloud_backup_card.dart';
+import 'package:myexpence/features/settings/presentation/widgets/csv_import_tile.dart';
 import 'package:myexpence/features/legal/legal_documents.dart';
 
 class MoreScreen extends ConsumerWidget {
@@ -378,10 +379,10 @@ class MoreScreen extends ConsumerWidget {
                               const SizedBox(height: 2),
                               Text(
                                 hasPermanentRemoveAds
-                                    ? 'All banner, interstitial & rewarded ads are completely removed!'
+                                    ? 'All banner & interstitial ads are completely removed (rewarded ads remain available)!'
                                     : hasSubAdFree
-                                        ? 'All banner, interstitial & rewarded ads are automatically hidden while your Cloud Backup subscription is active!'
-                                        : 'One-time Google Play purchase ($removeAdsPrice). Bypasses all Rewarded Ads for Location, SMS, Download & Restore!',
+                                        ? 'All banner & interstitial ads are automatically hidden while your Cloud Backup subscription is active (rewarded ads remain available)!'
+                                        : 'One-time Google Play purchase ($removeAdsPrice). Hides all banner & interstitial ads (rewarded ads remain available).',
                                 style: TextStyle(
                                     fontSize: 12, color: Colors.grey[800]),
                               ),
@@ -870,6 +871,7 @@ class MoreScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
 
+          const CsvImportTile(),
           const CloudBackupCard(),
           const SizedBox(height: 16),
           Card(

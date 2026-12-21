@@ -615,10 +615,7 @@ class AdNotifier extends StateNotifier<AdState> {
   }) {
     if (!context.mounted || !mounted) return;
     if (state.isShowingRewarded || state.isShowingInterstitial) return;
-    if (state.isAdsRemoved ||
-        state.hasActiveSubscription ||
-        state.noFillThisLaunch ||
-        !mobile) {
+    if (state.noFillThisLaunch || !mobile) {
       onRewardGranted();
       return;
     }

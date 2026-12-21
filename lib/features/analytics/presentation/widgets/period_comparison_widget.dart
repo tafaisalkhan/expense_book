@@ -719,41 +719,96 @@ class _CategoryComparisonTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final change = row.totalChangePercent;
     final changeColor = change > 0 ? Colors.red : Colors.green;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(name,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        showModalBottomSheet<void>(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '$name Details',
+                          style: const TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Text(
+                        '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
+                        style: TextStyle(
+                            color: changeColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20),
+                  _metricRow(
+                      'Period', period.currentLabel, period.previousLabel),
+                  _metricRow('Quantity', _quantity(row.current.quantity),
+                      _quantity(row.previous.quantity)),
+                  _metricRow(
+                      'Avg. price',
+                      CurrencyFormatters.format(row.current.averagePrice),
+                      CurrencyFormatters.format(row.previous.averagePrice)),
+                  _metricRow(
+                      'Total',
+                      CurrencyFormatters.format(row.current.total),
+                      CurrencyFormatters.format(row.previous.total),
+                      bold: true),
+                  const SizedBox(height: 8),
+                ],
               ),
-              Text(
-                '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
-                style:
-                    TextStyle(color: changeColor, fontWeight: FontWeight.bold),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 10),
-          _metricRow('Period', period.currentLabel, period.previousLabel),
-          _metricRow('Quantity', _quantity(row.current.quantity),
-              _quantity(row.previous.quantity)),
-          _metricRow(
-              'Avg. price',
-              CurrencyFormatters.format(row.current.averagePrice),
-              CurrencyFormatters.format(row.previous.averagePrice)),
-          _metricRow('Total', CurrencyFormatters.format(row.current.total),
-              CurrencyFormatters.format(row.previous.total),
-              bold: true),
-        ],
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).dividerColor),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(name,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                Text(
+                  '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
+                  style: TextStyle(
+                      color: changeColor, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, size: 16),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _metricRow('Period', period.currentLabel, period.previousLabel),
+            _metricRow('Quantity', _quantity(row.current.quantity),
+                _quantity(row.previous.quantity)),
+            _metricRow(
+                'Avg. price',
+                CurrencyFormatters.format(row.current.averagePrice),
+                CurrencyFormatters.format(row.previous.averagePrice)),
+            _metricRow('Total', CurrencyFormatters.format(row.current.total),
+                CurrencyFormatters.format(row.previous.total),
+                bold: true),
+          ],
+        ),
       ),
     );
   }

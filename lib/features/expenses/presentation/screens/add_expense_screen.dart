@@ -745,6 +745,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 8),
+                            minimumSize: const Size(0, 38),
                             backgroundColor:
                                 DateFormatters.formatDateIso(_selectedDate) ==
                                         DateFormatters.todayIso()
@@ -754,13 +757,20 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                           onPressed: () {
                             setState(() => _selectedDate = DateTime.now());
                           },
-                          child: const Text('TODAY'),
+                          child: const Text('TODAY',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12)),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 8),
+                            minimumSize: const Size(0, 38),
                             backgroundColor:
                                 DateFormatters.formatDateIso(_selectedDate) ==
                                         DateFormatters.yesterdayIso()
@@ -771,15 +781,29 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                             setState(() => _selectedDate = DateTime.now()
                                 .subtract(const Duration(days: 1)));
                           },
-                          child: const Text('YESTERDAY'),
+                          child: const Text('YESTERDAY',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12)),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: OutlinedButton.icon(
-                          icon: const Icon(Icons.calendar_today, size: 16),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 8),
+                            minimumSize: const Size(0, 38),
+                          ),
+                          icon: const Icon(Icons.calendar_today, size: 14),
                           label: Text(
-                              DateFormatters.formatDateShort(_selectedDate)),
+                            DateFormatters.formatDateShort(_selectedDate),
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12),
+                          ),
                           onPressed: () async {
                             final picked = await showDatePicker(
                               context: context,
@@ -897,7 +921,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
 
                   // 8. Voice Note
                   ExpenseVoiceNoteWidget(
