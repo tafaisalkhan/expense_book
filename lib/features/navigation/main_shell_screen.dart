@@ -355,7 +355,6 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen>
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdBannerWidget(), // Single Bottom Banner Ad (One per screen, away from controls)
           NavigationBar(
             selectedIndex: selectedIndex,
             onDestinationSelected: (idx) => _onItemTapped(idx, context),
@@ -387,6 +386,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen>
               ),
             ],
           ),
+          const AdBannerWidget(), // Single Bottom Banner Ad below navigation bar
         ],
       ),
     );

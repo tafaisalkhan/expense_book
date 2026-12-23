@@ -17,7 +17,10 @@ class AdPageWrapper extends StatelessWidget {
       child: Column(
         children: [
           Expanded(child: child),
-          if (!keyboardOpen) const AdBannerWidget(),
+          Offstage(
+            offstage: keyboardOpen,
+            child: const AdBannerWidget(),
+          ),
         ],
       ),
     );

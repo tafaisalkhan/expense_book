@@ -134,12 +134,32 @@ class SmsParserService {
   }
 
   static double _extractAmount(String sms) {
-    // Dynamic patterns for all global transaction currencies & words (Rs, PKR, USD, $, EUR, INR, debited, paid, charged, spent, txn, amount)
+    // 1. Prioritize receipt total labels for OCR receipts
+    final totalRegexes = [
+      RegExp(
+        r'(?:grand\s+total|net\s+total|net\s+amount|net\s*value|net\s*vale|net\s*val|total\s+amount|amount\s+payable|total\s+payable|payable|total\s+bill|bill\s+amount|total)\s*[:=\-]?\s*(?:Rs\.?|PKR|INR|\$|USD|EUR|GBP)?\s*([0-9,]+(?:\.[0-9]{1,2})?)',
+        caseSensitive: false,
+      ),
+    ];
+
+    for (final regex in totalRegexes) {
+      final matches = regex.allMatches(sms);
+      double best = 0.0;
+      for (final match in matches) {
+        final raw = match.group(1)?.replaceAll(',', '');
+        final parsed = raw != null ? double.tryParse(raw) : null;
+        if (parsed != null && parsed > best) {
+          best = parsed;
+        }
+      }
+      if (best > 0) return best;
+    }
+
+    // 2. Dynamic patterns for bank SMS & transaction words (excluding "bal" so balance is not grabbed)
     final amountRegexes = [
-      RegExp(r'(?:debited|spent|paid|charged|txn|amount|vdr|price|cost|bal|transfer|transferred)(?:\s+by|\s+for|\s+of|\s+at)?\s*[:=]?\s*(?:Rs\.?|PKR|INR|\$|USD|EUR|GBP)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
+      RegExp(r'(?:debited|spent|paid|charged|txn|amount|vdr|price|cost|transfer|transferred)(?:\s+by|\s+for|\s+of|\s+at)?\s*[:=]?\s*(?:Rs\.?|PKR|INR|\$|USD|EUR|GBP)?\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
       RegExp(r'(?:Rs\.?|PKR|INR|\$|USD|EUR|GBP)\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false),
       RegExp(r'([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:Rs\.?|PKR|INR|\$|USD|EUR|GBP)', caseSensitive: false),
-      RegExp(r'\b([0-9]{1,6}\.[0-9]{2})\b'), // Generic decimal amounts like 3500.00
     ];
 
     for (final regex in amountRegexes) {
@@ -153,7 +173,17 @@ class SmsParserService {
       }
     }
 
-    return 0.0;
+    // 3. Fallback: largest generic decimal amount (better for multi-line OCR receipts)
+    final decimalMatches = RegExp(r'\b([0-9]{1,7}(?:,[0-9]{3})*\.[0-9]{2})\b').allMatches(sms);
+    double maxDecimal = 0.0;
+    for (final match in decimalMatches) {
+      final raw = match.group(1)?.replaceAll(',', '');
+      final parsed = raw != null ? double.tryParse(raw) : null;
+      if (parsed != null && parsed > maxDecimal) {
+        maxDecimal = parsed;
+      }
+    }
+    return maxDecimal;
   }
 
   static String? _extractMerchant(String sms) {
@@ -211,11 +241,19 @@ class SmsParserService {
 
     if (match != null) {
       final day = int.tryParse(match.group(1) ?? '') ?? DateTime.now().day;
+      final monthStr = (match.group(2) ?? '').toLowerCase();
+      final monthMap = {
+        'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+        'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+      };
+      final month = int.tryParse(monthStr) ??
+          monthMap[monthStr.length >= 3 ? monthStr.substring(0, 3) : monthStr] ??
+          DateTime.now().month;
       final yearStr = match.group(3) ?? '';
       var year = int.tryParse(yearStr) ?? DateTime.now().year;
       if (year < 100) year += 2000;
 
-      return DateTime(year, DateTime.now().month, day);
+      return DateTime(year, month.clamp(1, 12), day.clamp(1, 31));
     }
 
     return DateTime.now();

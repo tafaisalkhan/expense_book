@@ -160,8 +160,7 @@ class AdNotifier extends StateNotifier<AdState> {
       mobile &&
       state.sdkReady &&
       !state.isAdsRemoved &&
-      !state.hasActiveSubscription &&
-      !state.noFillThisLaunch;
+      !state.hasActiveSubscription;
 
   /// Suppresses or restores ads dynamically when the Cloud Backup subscription changes.
   void setSubscriptionActive(bool active) {
